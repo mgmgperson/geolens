@@ -1,12 +1,11 @@
 import booleanPointInPolygon from "@turf/boolean-point-in-polygon";
-import type { Feature, FeatureCollection, MultiPolygon, Polygon } from "geojson";
-import type { ISO2 } from "../core/schema";
-import type { CountryFeature } from "../types/geojson";
-
-type CountryGeom = Polygon | MultiPolygon;
+import type { Feature, FeatureCollection } from "geojson";
+import type { CountryCode, CountryMeta } from "../core/schema";
+import type { CountryFeature, CountryGeom } from "../types/geojson";
+import { distanceToBox, distanceToFeature } from "./geoDistance";
 
 interface CountryEntry {
-    iso2: ISO2; // lowercase
+    code: CountryCode; // lowercase
     feature: CountryFeature;
     // bbox = [minLng, minLat, maxLng, maxLat]
     bbox: [number, number, number, number];
@@ -30,14 +29,14 @@ export class CountryIndex {
         for (const f of fc.features ?? []) {
         if (!f?.geometry) continue;
 
-        const code = f.properties?.code;
-        if (!code || typeof code !== "string") continue;
+        const rawCode = f.properties?.code;
+        if (!rawCode || typeof rawCode !== "string") continue;
 
-        const iso2 = code.toLowerCase();
+        const code = rawCode.toLowerCase();
         const feature = f as CountryFeature;
         const bbox = computeBBox(feature);
 
-        entries.push({ iso2, feature, bbox });
+        entries.push({ code, feature, bbox });
         }
 
         entries.sort((a, b) => bboxArea(a.bbox) - bboxArea(b.bbox));
@@ -47,14 +46,10 @@ export class CountryIndex {
     }
 
     /**
-     * Returns the ISO2 country code for the given latitude and longitude, or null if not found.
+     * Returns the country code for the given latitude and longitude, or null if not found.
      * If the point is not within any country polygon, searches for the nearest country within a threshold distance.
-     * @param lat The latitude of the point to check.
-     * @param lng The longitude of the point to check.
-     * @returns The ISO2 country code if the point is within a country polygon or near one, or null if not found or if the index is not initialized.
-     * @throws An error if the index has not been initialized by calling init() first.
      */
-    countryOf(lat: number, lng: number): ISO2 | null {
+    countryOf(lat: number, lng: number): CountryCode | null {
         if (!this.loaded) throw new Error("CountryIndex not initialized. Call init() first.");
 
         // GeoJSON point is [lng, lat]
@@ -65,24 +60,47 @@ export class CountryIndex {
             const [minLng, minLat, maxLng, maxLat] = e.bbox;
             if (lng < minLng || lng > maxLng || lat < minLat || lat > maxLat) continue;
 
-            if (booleanPointInPolygon(p as any, e.feature as any)) return e.iso2;
+            if (booleanPointInPolygon(p as any, e.feature as any)) return e.code;
         }
 
-        // Second pass: find nearest country within threshold (for coastal areas)
-        const maxDistance = 0.5; // degrees (~55km at equator)
-        let nearest: { iso2: ISO2; distance: number } | null = null;
+        // Second pass: shortlist by bbox, then choose nearest polygon
+        const maxDistance = 0.5; // degrees
+        const candidates: Array<{ code: CountryCode; distance: number }> = [];
 
         for (const e of this.entries) {
             const distToBBox = distanceToBox(lng, lat, e.bbox);
-            if (distToBBox > maxDistance) continue;
-
-            // within threshold, this is a candidate
-            if (!nearest || distToBBox < nearest.distance) {
-                nearest = { iso2: e.iso2, distance: distToBBox };
+            if (distToBBox <= maxDistance) {
+                const distToPoly = distanceToFeature(lng, lat, e.feature);
+                candidates.push({ code: e.code, distance: distToPoly });
             }
         }
 
-        return nearest?.iso2 ?? null;
+        if (candidates.length === 0) return null;
+
+        candidates.sort((a, b) => a.distance - b.distance);
+        return candidates[0].distance <= maxDistance ? candidates[0].code : null;
+    }
+
+    /**
+     * Returns CountryMeta for all features loaded from the GeoJSON.
+     * Call after init().
+     */
+    getAllMetas(): CountryMeta[] {
+        return this.entries.map(e => {
+            const p = e.feature.properties as Record<string, any>;
+            const nullIfMissing = (v: any) => (v && v !== "-99" ? String(v) : null);
+            return {
+                code: e.code,
+                name: String(p.name ?? p.NAME ?? ""),
+                ISO_A2: nullIfMissing(p.ISO_A2),
+                ISO_A2_EH: nullIfMissing(p.ISO_A2_EH),
+                ISO_A3: nullIfMissing(p.ISO_A3),
+                ADM0_A3: String(p.ADM0_A3 ?? ""),
+                SOVEREIGNT: nullIfMissing(p.SOVEREIGNT),
+                SOV_A3: nullIfMissing(p.SOV_A3),
+                POSTAL: nullIfMissing(p.POSTAL),
+            } satisfies CountryMeta;
+        });
     }
 }
 
@@ -126,33 +144,7 @@ function computeBBox(feature: Feature<CountryGeom>): [number, number, number, nu
  * @param b The bounding box as [minLng, minLat, maxLng, maxLat].
  * @returns The area of the bounding box, or 0 if the box is invalid.
  */
-
 function bboxArea(b: [number, number, number, number]): number {
     const [minLng, minLat, maxLng, maxLat] = b;
     return Math.max(0, maxLng - minLng) * Math.max(0, maxLat - minLat);
-}
-
-/**
- * Computes the minimum distance from a point to a bounding box.
- * Returns 0 if the point is inside the box.
- * @param lng The longitude of the point.
- * @param lat The latitude of the point.
- * @param bbox The bounding box as [minLng, minLat, maxLng, maxLat].
- * @returns The minimum distance in degrees from the point to the box edge.
- */
-
-function distanceToBox(lng: number, lat: number, bbox: [number, number, number, number]): number {
-    const [minLng, minLat, maxLng, maxLat] = bbox;
-
-    // If point is inside the box, distance is 0
-    if (lng >= minLng && lng <= maxLng && lat >= minLat && lat <= maxLat) return 0;
-
-    // Compute closest point on box
-    const closestLng = Math.max(minLng, Math.min(maxLng, lng));
-    const closestLat = Math.max(minLat, Math.min(maxLat, lat));
-
-    // Euclidean distance in degrees
-    const dLng = lng - closestLng;
-    const dLat = lat - closestLat;
-    return Math.sqrt(dLng * dLng + dLat * dLat);
 }

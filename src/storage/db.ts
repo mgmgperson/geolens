@@ -1,8 +1,8 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
-import type { CountryAgg, DbMeta, GameRecord } from "../core/schema";
+import type { CountryAgg, CountryMeta, DbMeta, GameRecord } from "../core/schema";
 
 const DB_NAME = "geolens";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 interface GeoLensDB extends DBSchema {
     meta: {
@@ -16,6 +16,10 @@ interface GeoLensDB extends DBSchema {
     countryAgg: {
         key: CountryAgg["country"];
         value: CountryAgg;
+    };
+    countryMeta: {
+        key: CountryMeta["code"];
+        value: CountryMeta;
     };
 }
 
@@ -33,6 +37,9 @@ export function getDb(): Promise<IDBPDatabase<GeoLensDB>> {
             }
             if (!db.objectStoreNames.contains("countryAgg")) {
             db.createObjectStore("countryAgg", { keyPath: "country" });
+            }
+            if (!db.objectStoreNames.contains("countryMeta")) {
+            db.createObjectStore("countryMeta", { keyPath: "code" });
             }
         }
         });

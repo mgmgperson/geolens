@@ -5,3 +5,10 @@ build
 *.shp
 *.dbf
 .env
+*.log
+*.txt
+*.zip
+*.prj
+*.shx
+*.cpg
+*.html

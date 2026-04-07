@@ -1,6 +1,6 @@
-export const DATA_VERSION = "0.1.0" as const;
+export const DATA_VERSION = "0.2.0" as const;
 
-export type ISO2 = string;
+export type CountryCode = string;
 
 export interface LatLng {
     lat: number;
@@ -15,8 +15,8 @@ export interface RoundEvent {
     actual: LatLng;
     guess: LatLng;
 
-    actualCountry?: ISO2 | null;
-    guessCountry?: ISO2 | null;
+    actualCountry?: CountryCode | null;
+    guessCountry?: CountryCode | null;
 
     // from API
     score?: number;         // roundScoreInPoints
@@ -41,10 +41,24 @@ export interface GameRecord {
 }
 
 export interface CountryAgg {
-    country: ISO2;
+    country: CountryCode;
     total: number;
     correct: number;
     avgScore: number;
+    avgDistanceMeters: number;
+    avgTimeSeconds: number;
+}
+
+export interface CountryMeta {
+    code: string;
+    name: string;
+    ISO_A2: string | null;
+    ISO_A2_EH: string | null;
+    ISO_A3: string | null;
+    ADM0_A3: string;
+    SOVEREIGNT: string | null;
+    SOV_A3: string | null;
+    POSTAL: string | null;
 }
 
 export interface DbMeta {

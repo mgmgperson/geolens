@@ -53,16 +53,16 @@ export async function normalizeClassicGameV3(params: {
         r?.startTime ? Date.parse(r.startTime) + (timeSeconds ?? 0) * 1000 : importedAtMs;
 
         outRounds.push({
-        gameToken: token,
-        roundIndex: i,
-        endedAtMs,
-        actual: { lat: actualLat, lng: actualLng },
-        guess: { lat: guessLat, lng: guessLng },
-        actualCountry,
-        guessCountry,
-        score,
-        distanceMeters,
-        timeSeconds,
+            gameToken: token,
+            roundIndex: i,
+            endedAtMs,
+            actual: { lat: actualLat, lng: actualLng },
+            guess: { lat: guessLat, lng: guessLng },
+            actualCountry,
+            guessCountry,
+            score,
+            distanceMeters,
+            timeSeconds,
         });
     }
 

@@ -5,6 +5,7 @@ export function GeoLensModal(props: {
   open: boolean;
   onClose: () => void;
   title?: string;
+  headerAction?: React.ReactNode;
   children: React.ReactNode;
 }) {
   useEffect(() => {
@@ -30,9 +31,10 @@ export function GeoLensModal(props: {
       <div onMouseDown={(e) => e.stopPropagation()} style={ui.modal}>
         <div style={ui.modalHeader}>
           <div style={ui.modalTitle}>{props.title ?? "GeoLens"}</div>
-          <button onClick={props.onClose} style={ui.modalCloseBtn}>
-            Close
-          </button>
+          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            {props.headerAction}
+            <button onClick={props.onClose} style={ui.modalCloseBtn}>Close</button>
+          </div>
         </div>
 
         <div style={ui.modalBody}>{props.children}</div>

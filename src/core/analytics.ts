@@ -1,8 +1,8 @@
-import type { CountryAgg, RoundEvent, ISO2 } from "./schema";
+import type { CountryAgg, RoundEvent, CountryCode } from "./schema";
 import { updateOnlineMean } from "./onlineStats";
 
-export function initCountryAgg(country: ISO2): CountryAgg {
-    return { country, total: 0, correct: 0, avgScore: 0 };
+export function initCountryAgg(country: CountryCode): CountryAgg {
+    return { country, total: 0, correct: 0, avgScore: 0, avgDistanceMeters: 0, avgTimeSeconds: 0 };
 }
 
 
@@ -22,5 +22,11 @@ export function applyRoundToCountryAgg(agg: CountryAgg, round: RoundEvent): Coun
     const score = round.score ?? 0;
     const avgScore = updateOnlineMean(agg.avgScore, agg.total, score);
 
-    return { ...agg, total, correct, avgScore };
+    const distanceMeters = round.distanceMeters ?? 0;
+    const avgDistanceMeters = updateOnlineMean(agg.avgDistanceMeters, agg.total, distanceMeters);
+
+    const timeSeconds = round.timeSeconds ?? 0;
+    const avgTimeSeconds = updateOnlineMean(agg.avgTimeSeconds, agg.total, timeSeconds);
+
+    return { ...agg, total, correct, avgScore, avgDistanceMeters, avgTimeSeconds };
 }

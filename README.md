@@ -8,16 +8,25 @@ npm run build
 ```
 You can load the entire folder as an unpacked extension in Chrome or Edge.
 
-## GeoJSON asset
-All `geojson` files were generated from the [Natural Earth](https://www.naturalearthdata.com/) dataset using the following command:
+## GeoJSON assets
+GeoJSON files are generated from [Natural Earth](https://www.naturalearthdata.com/) shapefiles stored in `src/assets/`.
+
+**World map** (`admin0_countries_simplified.geojson`) — sovereign-state level, run from `src/assets/`:
 ```bash
-mapshaper ne_10m_admin_0_map_units.shp \
-  -simplify 15% keep-shapes \
-  -filter-fields ISO_A2,ISO_A3,ADM0_A3,ADMIN,NAME,GEOUNIT,SOVEREIGNT,SOV_A3,POSTAL \
-  -each 'code=(ISO_A2 && ISO_A2!="-99") ? ISO_A2 : (POSTAL && POSTAL!="-99") ? POSTAL : (ADM0_A3 || ISO_A3 || SOV_A3); name=(NAME && NAME.length) ? NAME : (ADMIN || GEOUNIT || SOVEREIGNT)' \
-  -o format=geojson admin0_mapunits_simplified.geojson
+mapshaper ne_10m_admin_0_countries/ne_10m_admin_0_countries.shp \
+  -filter-fields ISO_A2,ISO_A2_EH,ISO_A3,ADM0_A3,ADMIN,NAME,GEOUNIT,SOVEREIGNT,SOV_A3,POSTAL \
+  -each 'code=(ISO_A2&&ISO_A2!="-99")?ISO_A2:(ISO_A2_EH&&ISO_A2_EH!="-99")?ISO_A2_EH:ADM0_A3; name=(NAME&&NAME.length)?NAME:(ADMIN||GEOUNIT||SOVEREIGNT)' \
+  -explode \
+  -simplify variable keep-shapes percentage='this.area < 5e8 ? 1 : this.area < 5e9 ? 0.6 : 0.15' \
+  -dissolve code multipart copy-fields=code,name,ISO_A2,ISO_A2_EH,ISO_A3,ADM0_A3,ADMIN,NAME,GEOUNIT,SOVEREIGNT,SOV_A3,POSTAL \
+  -o format=geojson precision=0.00001 admin0_countries_simplified.geojson
 ```
+
+The code derivation (`ISO_A2 → ISO_A2_EH → ADM0_A3`) avoids POSTAL collisions and correctly merges overseas territories with their sovereign parent (e.g. Clipperton → France, Coral Sea → Australia).
+
 ## Future Features
-- Add Admin1-level data (US states, etc.)
-- Add more statistical breakdowns (round breakdowns/views, specific guesses, etc.)
-- Add support for other game modes
+- Add mid-layer drill-down: countries → map units (England/Scotland within UK, etc.)
+- Add Admin1-level data (US states, ceremonial counties, etc.)
+- Games page: browse and review past games
+- More statistical breakdowns (round breakdown views, specific guesses, etc.)
+- Support for other game modes

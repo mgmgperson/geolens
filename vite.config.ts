@@ -13,8 +13,8 @@ function copyAssetsPlugin() {
       mkdirSync(outAssetsDir, { recursive: true });
 
       copyFileSync(
-        resolve(__dirname, "src/assets/admin0_mapunits_simplified.geojson"),
-        resolve(outAssetsDir, "admin0_mapunits_simplified.geojson")
+        resolve(__dirname, "src/assets/admin0_countries_simplified.geojson"),
+        resolve(outAssetsDir, "admin0_countries_simplified.geojson")
       );
 
       copyFileSync(

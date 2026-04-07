@@ -1,6 +1,6 @@
-import type { MetaRepo, GameRepo, CountryAggRepo } from "./repo";
+import type { MetaRepo, GameRepo, CountryAggRepo, CountryMetaRepo } from "./repo";
 import { getDb } from "./db";
-import type { CountryAgg, DbMeta, GameRecord, ISO2 } from "../core/schema";
+import type { CountryAgg, CountryMeta, DbMeta, GameRecord, CountryCode } from "../core/schema";
 
 export const metaRepo: MetaRepo = {
     async getMeta() {
@@ -26,11 +26,15 @@ export const gameRepo: GameRepo = {
     async getGame(token: string) {
         const db = await getDb();
         return db.get("games", token);
+    },
+    async getAll() {
+        const db = await getDb();
+        return db.getAll("games");
     }
 };
 
 export const countryAggRepo: CountryAggRepo = {
-    async get(country: ISO2) {
+    async get(country: CountryCode) {
         const db = await getDb();
         return db.get("countryAgg", country);
     },
@@ -41,5 +45,24 @@ export const countryAggRepo: CountryAggRepo = {
     async getAll() {
         const db = await getDb();
         return db.getAll("countryAgg");
+    }
+};
+
+export const countryMetaRepo: CountryMetaRepo = {
+    async get(code: string) {
+        const db = await getDb();
+        return db.get("countryMeta", code);
+    },
+    async getAll() {
+        const db = await getDb();
+        return db.getAll("countryMeta");
+    },
+    async upsertAll(metas: CountryMeta[]) {
+        const db = await getDb();
+        const tx = db.transaction("countryMeta", "readwrite");
+        await Promise.all([
+            ...metas.map(m => tx.store.put(m)),
+            tx.done,
+        ]);
     }
 };

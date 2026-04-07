@@ -31,8 +31,6 @@ function getCountryColor(
   allStats: Map<string, CountryAgg>,
   vizMode: VisualizationMode
 ): string | null {
-  if (vizMode === "none") return null;
-  
   const stats = allStats.get(code.toLowerCase());
   if (!stats) return null;
   
@@ -162,12 +160,6 @@ export function WorldMap(props: {
       </div>
 
       <div style={ui.mapVizControls}>
-        <button
-          style={ui.vizBtn(props.vizMode === "none")}
-          onClick={() => props.onVizModeChange("none")}
-        >
-          Default
-        </button>
         <button
           style={ui.vizBtn(props.vizMode === "accuracy")}
           onClick={() => props.onVizModeChange("accuracy")}
