@@ -3,16 +3,20 @@ import type { CountryFeatureCollection } from "../../types/geojson";
 import type { CountryAgg } from "../../core/schema";
 import { GeoLensButton } from "./GeoLensButton";
 import { GeoLensModal } from "./GeoLensModal";
-import { WorldMap } from "./WorldMap";
+import { WorldMap, type VisualizationMode } from "./worldmap/WorldMap";
 import { CountryPanel } from "./CountryPanel";
+import { GamesTab } from "./games/GamesTab";
 import { countryAggRepo } from "../../storage/indexedDbRepos";
 import { log } from "../../core/logger";
 import { ui } from "./styles";
 
-export type VisualizationMode = "accuracy" | "score";
+type Tab = "worldmap" | "games";
+
+export type { VisualizationMode };
 
 export function GeoLensOverlay({ onRecalc }: { onRecalc: () => Promise<void> }) {
   const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState<Tab>("worldmap");
   const [geojson, setGeojson] = useState<CountryFeatureCollection | null>(null);
   const [allStats, setAllStats] = useState<Map<string, CountryAgg>>(new Map());
   const [vizMode, setVizMode] = useState<VisualizationMode>("accuracy");
@@ -51,7 +55,6 @@ export function GeoLensOverlay({ onRecalc }: { onRecalc: () => Promise<void> }) 
   }, [recalcState, onRecalc, loadAllStats]);
 
   useEffect(() => {
-    // load geojson once
     (async () => {
       try {
         const url = chrome.runtime.getURL("build/assets/admin0_countries_simplified.geojson");
@@ -99,33 +102,53 @@ export function GeoLensOverlay({ onRecalc }: { onRecalc: () => Promise<void> }) 
         onClose={() => setOpen(false)}
         title="GeoLens"
         headerAction={
-          <button
-            onClick={handleRecalc}
-            disabled={recalcState === "running"}
-            style={ui.modalCloseBtn}
-            title="Recalculate country stats from stored games"
-          >
-            {recalcState === "running" ? "Recalculating…" : recalcState === "done" ? "Done ✓" : "↻ Recalc"}
-          </button>
+          tab === "worldmap" ? (
+            <button
+              onClick={handleRecalc}
+              disabled={recalcState === "running"}
+              style={ui.modalCloseBtn}
+              title="Recalculate country stats from stored games"
+            >
+              {recalcState === "running" ? "Recalculating…" : recalcState === "done" ? "Done ✓" : "↻ Recalc"}
+            </button>
+          ) : undefined
         }
       >
-        <div style={ui.overlayBody}>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            {!geojson ? (
+        <div style={ui.tabBar}>
+          <button style={ui.tabBtn(tab === "worldmap")} onClick={() => setTab("worldmap")}>
+            World Map
+          </button>
+          <button style={ui.tabBtn(tab === "games")} onClick={() => setTab("games")}>
+            Games
+          </button>
+        </div>
+
+        <div style={ui.tabContent}>
+          {tab === "worldmap" ? (
+            <div style={ui.overlayBody}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                {!geojson ? (
+                  <div style={{ padding: 16, color: "white", opacity: 0.8 }}>Loading map…</div>
+                ) : (
+                  <WorldMap
+                    geojson={geojson}
+                    selectedCode={selected?.code ?? null}
+                    onSelect={(c) => setSelected(c)}
+                    allStats={allStats}
+                    vizMode={vizMode}
+                    onVizModeChange={setVizMode}
+                  />
+                )}
+              </div>
+              <CountryPanel selected={selected} loading={loadingStats} stats={stats} />
+            </div>
+          ) : (
+            !geojson ? (
               <div style={{ padding: 16, color: "white", opacity: 0.8 }}>Loading map…</div>
             ) : (
-              <WorldMap
-                geojson={geojson}
-                selectedCode={selected?.code ?? null}
-                onSelect={(c) => setSelected(c)}
-                allStats={allStats}
-                vizMode={vizMode}
-                onVizModeChange={setVizMode}
-              />
-            )}
-          </div>
-
-          <CountryPanel selected={selected} loading={loadingStats} stats={stats} />
+              <GamesTab geojson={geojson} />
+            )
+          )}
         </div>
       </GeoLensModal>
     </>

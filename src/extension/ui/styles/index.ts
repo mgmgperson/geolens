@@ -72,6 +72,8 @@ export const ui = {
   modalBody: {
     flex: 1,
     minHeight: 0,
+    display: "flex",
+    flexDirection: "column",
   } satisfies CSSProperties,
 
   // Layout
@@ -132,7 +134,7 @@ export const ui = {
     marginBottom: 8,
   } satisfies CSSProperties,
 
-    mapControls: {
+  mapControls: {
     position: "absolute",
     right: 22,
     bottom: 22,
@@ -170,7 +172,6 @@ export const ui = {
     background: "rgba(255,255,255,0.03)",
     border: "1px solid rgba(255,255,255,0.08)",
     display: "block",
-
     cursor: "grab",
     touchAction: "none",
   } satisfies CSSProperties,
@@ -211,4 +212,151 @@ export const ui = {
     fontWeight: active ? 700 : 600,
     fontSize: 11,
   }),
+
+  // Tabs
+  tabBar: {
+    display: "flex",
+    gap: 4,
+    padding: "8px 12px 0",
+    borderBottom: "1px solid rgba(255,255,255,0.10)",
+    flexShrink: 0,
+  } satisfies CSSProperties,
+
+  tabBtn: (active: boolean): CSSProperties => ({
+    border: active ? "1px solid rgba(80,160,255,0.4)" : "1px solid transparent",
+    background: active ? "rgba(80,160,255,0.15)" : "transparent",
+    color: active ? "white" : "rgba(255,255,255,0.55)",
+    borderRadius: "8px 8px 0 0",
+    padding: "6px 14px",
+    cursor: "pointer",
+    fontWeight: active ? 700 : 500,
+    fontSize: 13,
+  }),
+
+  // Tab content area (below tab bar, fills remaining height)
+  tabContent: {
+    flex: 1,
+    minHeight: 0,
+    overflow: "hidden",
+  } satisfies CSSProperties,
+
+  // Games list
+  gamesWrap: {
+    display: "flex",
+    flexDirection: "column",
+    height: "100%",
+    padding: 14,
+    boxSizing: "border-box",
+    gap: 10,
+  } satisfies CSSProperties,
+
+  gamesFilterRow: {
+    display: "flex",
+    gap: 8,
+    alignItems: "center",
+    flexShrink: 0,
+  } satisfies CSSProperties,
+
+  gamesFilterInput: {
+    background: "rgba(255,255,255,0.07)",
+    border: "1px solid rgba(255,255,255,0.14)",
+    borderRadius: 8,
+    color: "white",
+    padding: "6px 10px",
+    fontSize: 13,
+    outline: "none",
+    flex: 1,
+    maxWidth: 260,
+  } satisfies CSSProperties,
+
+  gamesTable: {
+    flex: 1,
+    minHeight: 0,
+    overflowY: "auto" as const,
+    borderRadius: 10,
+    border: "1px solid rgba(255,255,255,0.08)",
+  } satisfies CSSProperties,
+
+  gamesHeaderRow: {
+    display: "grid",
+    gridTemplateColumns: "140px 1fr 80px 100px 90px",
+    padding: "8px 12px",
+    borderBottom: "1px solid rgba(255,255,255,0.10)",
+    background: "rgb(20, 20, 26)",
+    position: "sticky" as const,
+    top: 0,
+    zIndex: 1,
+  } satisfies CSSProperties,
+
+  gamesHeaderCell: (active: boolean): CSSProperties => ({
+    color: active ? "rgba(80,160,255,0.9)" : "rgba(255,255,255,0.55)",
+    fontWeight: 700,
+    fontSize: 12,
+    cursor: "pointer",
+    userSelect: "none",
+  }),
+
+  gamesRow: (hover: boolean): CSSProperties => ({
+    display: "grid",
+    gridTemplateColumns: "140px 1fr 80px 100px 90px",
+    padding: "9px 12px",
+    borderBottom: "1px solid rgba(255,255,255,0.06)",
+    cursor: "pointer",
+    background: hover ? "rgba(80,160,255,0.08)" : "transparent",
+    transition: "background 0.1s",
+  }),
+
+  gamesCell: {
+    color: "rgba(255,255,255,0.85)",
+    fontSize: 13,
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap" as const,
+  } satisfies CSSProperties,
+
+  gamesPager: {
+    display: "flex",
+    gap: 8,
+    alignItems: "center",
+    justifyContent: "flex-end",
+    flexShrink: 0,
+    fontSize: 13,
+    color: "rgba(255,255,255,0.6)",
+  } satisfies CSSProperties,
+
+  // Round list (game detail)
+  roundItem: (selected: boolean): CSSProperties => ({
+    borderRadius: 10,
+    padding: "9px 11px",
+    marginBottom: 6,
+    cursor: "pointer",
+    background: selected ? "rgba(80,160,255,0.14)" : "rgba(255,255,255,0.05)",
+    border: selected ? "1px solid rgba(80,160,255,0.35)" : "1px solid rgba(255,255,255,0.07)",
+  }),
+
+  roundItemHeader: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    fontWeight: 700,
+    fontSize: 13,
+    color: "white",
+  } satisfies CSSProperties,
+
+  roundItemMeta: {
+    marginTop: 5,
+    fontSize: 12,
+    color: "rgba(255,255,255,0.65)",
+    display: "flex",
+    gap: 10,
+  } satisfies CSSProperties,
+
+  roundItemExpanded: {
+    marginTop: 6,
+    fontSize: 12,
+    color: "rgba(255,255,255,0.7)",
+    display: "flex",
+    flexDirection: "column" as const,
+    gap: 3,
+  } satisfies CSSProperties,
 };

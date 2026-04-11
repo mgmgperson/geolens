@@ -1,9 +1,31 @@
+import type { CountryAgg } from "../../core/schema";
 import { ui } from "./styles";
+import { formatDistance, formatTime } from "./formatUtils";
+
+function formatValue(key: string, value: unknown): string {
+  if (value == null) return "—";
+  if (typeof value === "object") return JSON.stringify(value);
+  if (typeof value === "number") {
+    if (key === "avgDistanceMeters") return formatDistance(value);
+    if (key === "avgTimeSeconds") return formatTime(value);
+    return value % 1 === 0 ? String(value) : value.toFixed(2);
+  }
+  return String(value);
+}
+
+const LABELS: Record<string, string> = {
+  country: "Country",
+  total: "Total",
+  correct: "Correct",
+  avgScore: "Avg Score",
+  avgDistanceMeters: "Avg Distance",
+  avgTimeSeconds: "Avg Time",
+};
 
 export function CountryPanel(props: {
   selected: { code: string; name: string } | null;
   loading: boolean;
-  stats: any | null;
+  stats: CountryAgg | null;
 }) {
   return (
     <div style={ui.panel}>
@@ -29,18 +51,16 @@ export function CountryPanel(props: {
             <div style={{ marginTop: 10, opacity: 0.75 }}>No data yet.</div>
           ) : (
             <div style={{ marginTop: 10 }}>
-              {Object.entries(props.stats).map(([k, v]) => (
-                <div key={k} style={ui.cardRow}>
-                  <div style={{ opacity: 0.85 }}>{k}</div>
-                  <div style={{ fontWeight: 800, textAlign: "right" }}>
-                    {typeof v === "object" 
-                      ? JSON.stringify(v) 
-                      : typeof v === "number" 
-                        ? v % 1 === 0 ? String(v) : v.toFixed(2)
-                        : String(v)}
+              {(Object.entries(props.stats) as [string, unknown][])
+                .filter(([k]) => k !== "country")
+                .map(([k, v]) => (
+                  <div key={k} style={ui.cardRow}>
+                    <div style={{ opacity: 0.85 }}>{LABELS[k] ?? k}</div>
+                    <div style={{ fontWeight: 800, textAlign: "right" }}>
+                      {formatValue(k, v)}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
             </div>
           )}
         </>
