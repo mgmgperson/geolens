@@ -1,6 +1,6 @@
 import { DATA_VERSION, type DbMeta } from "../core/schema";
 import { applyRoundToCountryAgg, initCountryAgg } from "../core/analytics";
-import type { CountryIndex } from "../country/countryIndex";
+import { countryIndex } from "../country/countryIndexInstance";
 import { metaRepo, gameRepo, countryAggRepo, countryMetaRepo } from "./indexedDbRepos";
 import { getDb } from "./db";
 import { log } from "../core/logger";
@@ -20,7 +20,7 @@ export async function ensureDbInitialized(): Promise<void> {
     }
 }
 
-async function reprocessAllGames(countryIndex: CountryIndex): Promise<number> {
+async function reprocessAllGames(): Promise<number> {
     const games = await gameRepo.getAll();
 
     for (const game of games) {
@@ -62,9 +62,9 @@ async function reprocessAllGames(countryIndex: CountryIndex): Promise<number> {
  * Can be called manually (e.g. via the UI refresh button) to update stats after a GeoJSON change.
  * Returns the number of games reprocessed.
  */
-export async function recalcAllStats(countryIndex: CountryIndex): Promise<number> {
+export async function recalcAllStats(): Promise<number> {
     log.info("recalcAllStats: starting");
-    const count = await reprocessAllGames(countryIndex);
+    const count = await reprocessAllGames();
     log.info("recalcAllStats: done,", count, "games reprocessed");
     return count;
 }
@@ -74,7 +74,7 @@ export async function recalcAllStats(countryIndex: CountryIndex): Promise<number
  * Always syncs countryMeta from the loaded GeoJSON.
  * Re-processes all stored game rounds when the data version is stale.
  */
-export async function runPostIndexMigrations(countryIndex: CountryIndex): Promise<void> {
+export async function runPostIndexMigrations(): Promise<void> {
     await countryMetaRepo.upsertAll(countryIndex.getAllMetas());
     log.info("countryMeta synced");
 
@@ -83,7 +83,7 @@ export async function runPostIndexMigrations(countryIndex: CountryIndex): Promis
 
     log.info("Running data migration:", meta.dataVersion, "→", DATA_VERSION);
 
-    const count = await reprocessAllGames(countryIndex);
+    const count = await reprocessAllGames();
     log.info("Migration complete,", count, "games reprocessed");
 
     await metaRepo.setMeta({ ...meta, dataVersion: DATA_VERSION, updatedAtMs: Date.now() });

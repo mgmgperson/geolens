@@ -1,63 +1,24 @@
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useEffect } from "react";
 import { select } from "d3-selection";
-import { zoom, zoomIdentity } from "d3-zoom";
 import type { CountryFeatureCollection } from "../../../types/geojson";
 import type { RoundEvent } from "../../../core/schema";
-import { featureToPath, getCountryCode, projectEquirect } from "../mapUtils";
+import { projectEquirect } from "../mapUtils";
 import { ui } from "../styles";
+import { BaseMap } from "../map/BaseMap";
+import { useD3Zoom } from "../map/hooks/useD3Zoom";
+import { useMapPaths } from "../map/hooks/useMapPaths";
+import { fitTransform } from "../map/mapFit";
 
 const WIDTH = 1000;
 const HEIGHT = 520;
-
-function fitTransform(lnglats: Array<{ lng: number; lat: number }>) {
-  if (!lnglats.length) return zoomIdentity;
-  const xs = lnglats.map((p) => projectEquirect(p.lng, p.lat, WIDTH, HEIGHT)[0]);
-  const ys = lnglats.map((p) => projectEquirect(p.lng, p.lat, WIDTH, HEIGHT)[1]);
-  const x0 = Math.min(...xs), x1 = Math.max(...xs);
-  const y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const pad = 0.15;
-  const scale = Math.min(WIDTH / ((x1 - x0) || 1), HEIGHT / ((y1 - y0) || 1)) * (1 - pad);
-  const safescale = Math.max(0.8, Math.min(scale, 12));
-  const tx = WIDTH / 2 - safescale * (x0 + x1) / 2;
-  const ty = HEIGHT / 2 - safescale * (y0 + y1) / 2;
-  return zoomIdentity.translate(tx, ty).scale(safescale);
-}
 
 export function GameMap(props: {
   geojson: CountryFeatureCollection;
   rounds: RoundEvent[];
   selectedRoundIndex: number | null;
 }) {
-  const svgRef = useRef<SVGSVGElement | null>(null);
-  const gRef = useRef<SVGGElement | null>(null);
-  const zoomRef = useRef<ReturnType<typeof zoom> | null>(null);
-
-  const paths = useMemo(() => {
-    return props.geojson.features
-      .map((f, idx) => {
-        const code = getCountryCode(f.properties);
-        if (!code) return null;
-        const d = featureToPath(f, WIDTH, HEIGHT);
-        if (!d) return null;
-        return { idx, d };
-      })
-      .filter(Boolean) as Array<{ idx: number; d: string }>;
-  }, [props.geojson]);
-
-  // Set up D3 zoom once
-  useEffect(() => {
-    if (!svgRef.current || !gRef.current) return;
-    const svg = select(svgRef.current);
-    const g = select(gRef.current);
-    const z = zoom<SVGSVGElement, unknown>()
-      .scaleExtent([0.8, 12])
-      .on("zoom", (event) => {
-        g.attr("transform", event.transform.toString());
-      });
-    zoomRef.current = z as any;
-    svg.call(z as any);
-    return () => { svg.on(".zoom", null); };
-  }, []);
+  const { svgRef, gRef, zoomRef } = useD3Zoom([0.8, 12]);
+  const paths = useMapPaths(props.geojson, WIDTH, HEIGHT);
 
   // Fit to all round points when rounds change
   useEffect(() => {
@@ -101,11 +62,16 @@ export function GameMap(props: {
   const sel = props.selectedRoundIndex;
 
   return (
-    <div style={ui.mapWrap}>
-      <svg ref={svgRef} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} style={ui.mapSvg}>
-        <g ref={gRef}>
+    <BaseMap
+      svgRef={svgRef}
+      gRef={gRef}
+      width={WIDTH}
+      height={HEIGHT}
+      paths={paths}
+      renderContent={(mapPaths) => (
+        <>
           {/* Country fill layer */}
-          {paths.map((p) => (
+          {mapPaths.map((p) => (
             <path
               key={p.idx}
               d={p.d}
@@ -160,8 +126,32 @@ export function GameMap(props: {
               />
             );
           })}
-        </g>
-      </svg>
-    </div>
+
+          {/* Round numbers on actual pins */}
+          {props.rounds.map((r, i) => {
+            const [x, y] = projectEquirect(r.actual.lng, r.actual.lat, WIDTH, HEIGHT);
+            return (
+              <text
+                key={`num-${i}`}
+                x={x} y={y}
+                textAnchor="middle"
+                dominantBaseline="central"
+                fontSize={3.5}
+                fontWeight="bold"
+                fill="white"
+                stroke="rgba(0,0,0,0.7)"
+                strokeWidth={0.5}
+                paintOrder="stroke"
+                style={{ pointerEvents: "none", userSelect: "none" }}
+              >
+                {i + 1}
+              </text>
+            );
+          })}
+        </>
+      )}
+      style={ui.mapWrap}
+      svgStyle={ui.mapSvg}
+    />
   );
 }

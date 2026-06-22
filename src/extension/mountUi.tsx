@@ -2,7 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { GeoLensOverlay } from "./ui/GeoLensOverlay";
 
-export function mountGeoLensUI(onRecalc: () => Promise<void>) {
+export function mountGeoLensUI() {
   const host = document.createElement("div");
   host.id = "geolens-root-host";
   host.style.all = "initial";
@@ -19,5 +19,5 @@ export function mountGeoLensUI(onRecalc: () => Promise<void>) {
   `;
   shadow.appendChild(style);
 
-  createRoot(container).render(<GeoLensOverlay onRecalc={onRecalc} />);
+  createRoot(container).render(<GeoLensOverlay />);
 }

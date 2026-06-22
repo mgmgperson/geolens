@@ -1,58 +1,18 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { CountryFeatureCollection } from "../../types/geojson";
-import type { CountryAgg } from "../../core/schema";
 import { GeoLensButton } from "./GeoLensButton";
 import { GeoLensModal } from "./GeoLensModal";
-import { WorldMap, type VisualizationMode } from "./worldmap/WorldMap";
-import { CountryPanel } from "./CountryPanel";
 import { GamesTab } from "./games/GamesTab";
-import { countryAggRepo } from "../../storage/indexedDbRepos";
+import { Tabs } from "./tabs/Tabs";
+import { WorldMapTab, type WorldMapRecalcControls } from "./worldmap/WorldMapTab";
 import { log } from "../../core/logger";
 import { ui } from "./styles";
 
-type Tab = "worldmap" | "games";
-
-export type { VisualizationMode };
-
-export function GeoLensOverlay({ onRecalc }: { onRecalc: () => Promise<void> }) {
+export function GeoLensOverlay() {
   const [open, setOpen] = useState(false);
-  const [tab, setTab] = useState<Tab>("worldmap");
   const [geojson, setGeojson] = useState<CountryFeatureCollection | null>(null);
-  const [allStats, setAllStats] = useState<Map<string, CountryAgg>>(new Map());
-  const [vizMode, setVizMode] = useState<VisualizationMode>("accuracy");
-  const [recalcState, setRecalcState] = useState<"idle" | "running" | "done">("idle");
-
-  const [selected, setSelected] = useState<{ code: string; name: string } | null>(null);
-  const [stats, setStats] = useState<any | null>(null);
-  const [loadingStats, setLoadingStats] = useState(false);
-
-  const loadAllStats = useCallback(async () => {
-    try {
-      const allAggs = await countryAggRepo.getAll();
-      const statsMap = new Map<string, CountryAgg>();
-      for (const agg of allAggs) {
-        statsMap.set(agg.country.toLowerCase(), agg);
-      }
-      setAllStats(statsMap);
-      log.info(`GeoLens loaded stats for ${allAggs.length} countries`);
-    } catch (e) {
-      log.error("Failed to load GeoLens stats:", e);
-    }
-  }, []);
-
-  const handleRecalc = useCallback(async () => {
-    if (recalcState === "running") return;
-    setRecalcState("running");
-    try {
-      await onRecalc();
-      await loadAllStats();
-      setRecalcState("done");
-      setTimeout(() => setRecalcState("idle"), 2000);
-    } catch (e) {
-      log.error("Recalc failed:", e);
-      setRecalcState("idle");
-    }
-  }, [recalcState, onRecalc, loadAllStats]);
+  const [worldMapRecalcControls, setWorldMapRecalcControls] = useState<WorldMapRecalcControls | null>(null);
+  const loadingContent = <div style={{ padding: 16, color: "white", opacity: 0.8 }}>Loading map…</div>;
 
   useEffect(() => {
     (async () => {
@@ -68,89 +28,60 @@ export function GeoLensOverlay({ onRecalc }: { onRecalc: () => Promise<void> }) 
     })();
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    loadAllStats();
-  }, [open, loadAllStats]);
-
-  useEffect(() => {
-    if (!selected) {
-      setStats(null);
-      return;
-    }
-
-    (async () => {
-      setLoadingStats(true);
-      try {
-        const agg = await countryAggRepo.get(selected.code.toLowerCase());
-        setStats(agg ?? null);
-      } catch (e) {
-        log.error("Failed to load country stats:", e);
-        setStats(null);
-      } finally {
-        setLoadingStats(false);
-      }
-    })();
-  }, [selected]);
-
   return (
     <>
       <GeoLensButton onClick={() => setOpen(true)} />
 
-      <GeoLensModal
-        open={open}
-        onClose={() => setOpen(false)}
-        title="GeoLens"
-        headerAction={
-          tab === "worldmap" ? (
-            <button
-              onClick={handleRecalc}
-              disabled={recalcState === "running"}
-              style={ui.modalCloseBtn}
-              title="Recalculate country stats from stored games"
-            >
-              {recalcState === "running" ? "Recalculating…" : recalcState === "done" ? "Done ✓" : "↻ Recalc"}
-            </button>
-          ) : undefined
-        }
-      >
-        <div style={ui.tabBar}>
-          <button style={ui.tabBtn(tab === "worldmap")} onClick={() => setTab("worldmap")}>
-            World Map
-          </button>
-          <button style={ui.tabBtn(tab === "games")} onClick={() => setTab("games")}>
-            Games
-          </button>
-        </div>
+      <Tabs defaultValue="worldmap">
+        <GeoLensModal
+          open={open}
+          onClose={() => setOpen(false)}
+          title="GeoLens"
+          headerAction={<Tabs.HeaderAction />}
+        >
+          <Tabs.List>
+            <Tabs.Trigger value="worldmap">World Map</Tabs.Trigger>
+            <Tabs.Trigger value="games">Games</Tabs.Trigger>
+          </Tabs.List>
 
-        <div style={ui.tabContent}>
-          {tab === "worldmap" ? (
-            <div style={ui.overlayBody}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                {!geojson ? (
-                  <div style={{ padding: 16, color: "white", opacity: 0.8 }}>Loading map…</div>
-                ) : (
-                  <WorldMap
-                    geojson={geojson}
-                    selectedCode={selected?.code ?? null}
-                    onSelect={(c) => setSelected(c)}
-                    allStats={allStats}
-                    vizMode={vizMode}
-                    onVizModeChange={setVizMode}
-                  />
-                )}
-              </div>
-              <CountryPanel selected={selected} loading={loadingStats} stats={stats} />
-            </div>
-          ) : (
-            !geojson ? (
-              <div style={{ padding: 16, color: "white", opacity: 0.8 }}>Loading map…</div>
-            ) : (
-              <GamesTab geojson={geojson} />
-            )
-          )}
-        </div>
-      </GeoLensModal>
+          <Tabs.Content>
+            <Tabs.Page
+              value="worldmap"
+              headerAction={
+                worldMapRecalcControls ? (
+                  <button
+                    onClick={worldMapRecalcControls.handleRecalc}
+                    disabled={worldMapRecalcControls.recalcState === "running"}
+                    style={ui.modalCloseBtn}
+                    title="Recalculate country stats from stored games"
+                    type="button"
+                  >
+                    {worldMapRecalcControls.recalcState === "running"
+                      ? "Recalculating…"
+                      : worldMapRecalcControls.recalcState === "done"
+                        ? "Done ✓"
+                        : "↻ Recalc"}
+                  </button>
+                ) : undefined
+              }
+            >
+              {!geojson ? (
+                loadingContent
+              ) : (
+                <WorldMapTab geojson={geojson} onRecalcControlsChange={setWorldMapRecalcControls} />
+              )}
+            </Tabs.Page>
+
+            <Tabs.Page value="games">
+              {!geojson ? (
+                loadingContent
+              ) : (
+                <GamesTab geojson={geojson} />
+              )}
+            </Tabs.Page>
+          </Tabs.Content>
+        </GeoLensModal>
+      </Tabs>
     </>
   );
 }

@@ -1,4 +1,3 @@
-import { CountryIndex } from "../country/countryIndex";
 import { getClassicGameTokenFromUrl, onGameTokenChange } from "../capture/tokenDetector";
 import { onRoundOrGameResultsShown } from "../capture/finishDetector";
 import { ensureDbInitialized, runPostIndexMigrations, recalcAllStats } from "../storage/migrations";
@@ -6,6 +5,7 @@ import { importFinishedClassicGame } from "../capture/importFinishedGame";
 import { log, setLogLevel } from "../core/logger";
 import { mountGeoLensUI } from "./mountUi";
 import { onGameStartedUIShown, onPlayAgainButtonDisappeared } from "../capture/startDetector";
+import { countryIndex } from "../country/countryIndexInstance";
 
 (async function main() {
     // "debug" | "info" | "warn" | "error" | "silent"
@@ -24,15 +24,16 @@ import { onGameStartedUIShown, onPlayAgainButtonDisappeared } from "../capture/s
     await ensureDbInitialized();
     log.info("DB initialized");
 
-    const url = chrome.runtime.getURL("build/assets/admin0_countries_simplified.geojson");
-    const countryIndex = new CountryIndex(url);
     await countryIndex.init();
     log.info("CountryIndex loaded");
 
-    await runPostIndexMigrations(countryIndex);
+    await runPostIndexMigrations();
     log.info("Migrations complete");
 
-    mountGeoLensUI(async () => { await recalcAllStats(countryIndex); });
+    await recalcAllStats();
+    log.info("Initial stats recalc complete");
+
+    mountGeoLensUI();
     log.info("UI mounted");
 
     onGameStartedUIShown(() => {
