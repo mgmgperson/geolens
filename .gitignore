@@ -5,6 +5,7 @@ build
 *.shp
 *.dbf
 .env
+.env.*
 *.log
 *.txt
 *.zip
@@ -13,3 +14,4 @@ build
 *.cpg
 *.html
 tools/academic-map/cache
+tools/academic-map/generated

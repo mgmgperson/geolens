@@ -32,3 +32,10 @@
 - Verified `Static Street View Metadata` is a $0 SKU and confirmed QBReader provides `GET https://www.qbreader.org/api/frequency-list` (documented in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md)).
 - Verified `npm run build` (Node 24), `npm run typecheck`, and `npm test` (8/8 passing).
 - **Next:** Modularize `tools/academic-map/src/` and build the QBReader ingestion + Wikipedia summary + entity-type filtering pipeline toward the ~100-location History MVP ([ROADMAP.md](ROADMAP.md) P2/P4).
+
+## 2026-12-18 (Modular Pipeline & QBReader Ingestion)
+- Added `tools/academic-map/generated` and `.env.*` to [.gitignore](../.gitignore).
+- Modularized `tools/academic-map/src/` into focused ESM modules: `io.mjs` (rate limiter, disk cache, fetch, `.env`), `core.mjs` (`cleanQuizbowlAnswerline`, `summarizeExtract`, `resolveCandidateStatus`, `exportUnresolvedReport`), `wikidata.mjs` (Wikidata resolution, human & broad-polity skipping, Wikipedia REST summary blurbs), `streetview.mjs` (ring prober), `qbreader.mjs` (`npm run academic:qbreader` CLI + deduplication), and slimmed `build.mjs`.
+- Smoke-tested `npm run academic:qbreader -- --category History --limit 25` live against `qbreader.org/api/frequency-list` (discovered QBReader returns `{ frequencyList: [{ count, answer, ... }] }` and top History rows include countries/empires, so added `broad_polity` filtering alongside `person`).
+- Added [qbreader.test.mjs](../tools/academic-map/test/qbreader.test.mjs); verified `npm test` (12/12 passing) and `npm run typecheck`.
+- **Next:** Run a larger QBReader History pull (e.g., `--limit 300`), run `academic:build -- --official-only`, inspect `unresolved.json` & `candidates.json`, and curate the ~100-location History MVP.

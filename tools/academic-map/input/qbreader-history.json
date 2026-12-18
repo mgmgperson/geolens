@@ -1,0 +1,177 @@
+[
+  {
+    "id": "ottoman_empire",
+    "answerline": "Ottoman Empire",
+    "category": "History",
+    "frequency": 65,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "portugal",
+    "answerline": "Portugal",
+    "category": "History",
+    "frequency": 62,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "charlemagne",
+    "answerline": "Charlemagne",
+    "category": "History",
+    "frequency": 60,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "france",
+    "answerline": "France",
+    "category": "History",
+    "frequency": 57,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "japan",
+    "answerline": "Japan",
+    "category": "History",
+    "frequency": 55,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "italy",
+    "answerline": "Italy",
+    "category": "History",
+    "frequency": 54,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "brazil",
+    "answerline": "Brazil",
+    "category": "History",
+    "frequency": 53,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "carthage",
+    "answerline": "Carthage",
+    "category": "History",
+    "frequency": 53,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "sparta",
+    "answerline": "Sparta",
+    "category": "History",
+    "frequency": 53,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "alexander_the_great",
+    "answerline": "Alexander the Great",
+    "category": "History",
+    "frequency": 52,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "switzerland",
+    "answerline": "Switzerland",
+    "category": "History",
+    "frequency": 50,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "ming_dynasty",
+    "answerline": "Ming Dynasty",
+    "category": "History",
+    "frequency": 49,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "egypt",
+    "answerline": "Egypt",
+    "category": "History",
+    "frequency": 48,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "han_dynasty",
+    "answerline": "Han Dynasty",
+    "category": "History",
+    "frequency": 47,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "mali_empire",
+    "answerline": "Mali Empire",
+    "category": "History",
+    "frequency": 47,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "mexico",
+    "answerline": "Mexico",
+    "category": "History",
+    "frequency": 47,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "greece",
+    "answerline": "Greece",
+    "category": "History",
+    "frequency": 46,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "hungary",
+    "answerline": "Hungary",
+    "category": "History",
+    "frequency": 46,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "war_of_the_triple_alliance",
+    "answerline": "War of the Triple Alliance",
+    "category": "History",
+    "frequency": 46,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "world_war_i",
+    "answerline": "World War I",
+    "category": "History",
+    "frequency": 46,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "poland",
+    "answerline": "Poland",
+    "category": "History",
+    "frequency": 45,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "thirty_years_war",
+    "answerline": "Thirty Years' War",
+    "category": "History",
+    "frequency": 45,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "mughal_empire",
+    "answerline": "Mughal Empire",
+    "category": "History",
+    "frequency": 44,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "argentina",
+    "answerline": "Argentina",
+    "category": "History",
+    "frequency": 43,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "indonesia",
+    "answerline": "Indonesia",
+    "category": "History",
+    "frequency": 43,
+    "frequency_source": "qbreader"
+  }
+]

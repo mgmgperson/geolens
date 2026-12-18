@@ -9,6 +9,49 @@ export function normalizeAnswerline(value) {
     .trim();
 }
 
+/**
+ * Cleans QBReader/quizbowl formatted answerlines for Wikidata/Wikipedia lookup:
+ * strips HTML tags, [accept/or/prompt ...] directives, (accept/or/prompt ...) notes,
+ * and extra whitespace.
+ */
+export function cleanQuizbowlAnswerline(value) {
+  return normalizeAnswerline(
+    String(value ?? "")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\[[^\]]*\]/g, " ")
+      .replace(/\((?:accept|or|prompt|do not accept|anti-prompt|also accept)[^)]*\)/gi, " ")
+      .replace(/\s+([,.;:!?])/g, "$1")
+      .replace(/[\s,;:-]+$/g, "")
+  );
+}
+
+/**
+ * Condenses a Wikipedia summary extract into 1–2 clean sentences within maxChars.
+ */
+export function summarizeExtract(extract, maxChars = 260) {
+  const clean = normalizeAnswerline(extract);
+  if (!clean) return "";
+  if (clean.length <= maxChars) return clean;
+
+  const sentences = clean.match(/[^.!?]+[.!?]+/g) ?? [clean];
+  let out = "";
+  for (const rawSentence of sentences) {
+    const sentence = rawSentence.trim();
+    if (!sentence) continue;
+    const next = out ? `${out} ${sentence}` : sentence;
+    if (next.length <= maxChars) {
+      out = next;
+    } else {
+      break;
+    }
+  }
+  if (out) return out;
+
+  const slice = clean.slice(0, maxChars - 1);
+  const lastSpace = slice.lastIndexOf(" ");
+  return `${(lastSpace > 40 ? slice.slice(0, lastSpace) : slice).trimEnd()}…`;
+}
+
 export function slugify(value) {
   return normalizeAnswerline(value)
     .toLowerCase()
@@ -95,7 +138,8 @@ function num(value) {
 }
 
 export function normalizeTopic(row, index = 0) {
-  const answerline = normalizeAnswerline(row.answerline ?? row.answer ?? row.topic ?? row.title);
+  const rawAnswerline = normalizeAnswerline(row.raw_answerline ?? row.answerline ?? row.answer ?? row.topic ?? row.title);
+  const answerline = cleanQuizbowlAnswerline(row.answerline ?? row.answer ?? row.topic ?? row.title);
   if (!answerline) throw new Error(`Topic row ${index + 1} is missing answerline`);
 
   const frequency = num(row.frequency);
@@ -104,6 +148,7 @@ export function normalizeTopic(row, index = 0) {
   return {
     id: row.id || slugify(answerline),
     answerline,
+    ...(rawAnswerline && rawAnswerline !== answerline ? { raw_answerline: rawAnswerline } : {}),
     title: normalizeAnswerline(row.title || answerline),
     category: normalizeAnswerline(row.category),
     subcategory: normalizeAnswerline(row.subcategory),
@@ -163,6 +208,16 @@ export function scoreCandidate(candidate) {
   ).toFixed(4));
 }
 
+export function resolveCandidateStatus(candidate) {
+  if (candidate.playable) return "playable";
+  if (candidate.entity_kind === "person" && candidate.true_lat == null) return "skipped_person";
+  if (candidate.entity_kind === "broad_polity" && candidate.true_lat == null) return "skipped_broad_polity";
+  if (!candidate.wikidata_qid && candidate.true_lat == null) return "no_wikidata_match";
+  if (candidate.wikidata_qid && !candidate.wikipedia_title && candidate.true_lat == null) return "no_wikipedia_link";
+  if (candidate.true_lat == null || candidate.true_lng == null) return "no_coordinates";
+  return "no_streetview";
+}
+
 export function buildCandidate(topic, enrichment = {}) {
   const trueLat = enrichment.true_lat ?? topic.true_lat;
   const trueLng = enrichment.true_lng ?? topic.true_lng;
@@ -175,19 +230,24 @@ export function buildCandidate(topic, enrichment = {}) {
     : undefined;
   const panoId = enrichment.panoId || topic.panoId || undefined;
   const playable = !!panoId && dropLat != null && dropLng != null;
+  const wikipediaTitle = enrichment.wikipedia_title || topic.wikipedia_title || undefined;
 
   const candidate = {
     id: topic.id,
     answerline: topic.answerline,
+    ...(topic.raw_answerline ? { raw_answerline: topic.raw_answerline } : {}),
     title: enrichment.title || topic.title || topic.answerline,
     category: topic.category || undefined,
     subcategory: topic.subcategory || undefined,
     frequency: topic.frequency,
     frequency_source: topic.frequency_source,
+    entity_kind: enrichment.entity_kind,
     wikidata_qid: enrichment.wikidata_qid || topic.wikidata_qid || undefined,
-    wikipedia_title: enrichment.wikipedia_title || topic.wikipedia_title || undefined,
+    wikipedia_title: wikipediaTitle,
+    wikipedia_matched: Boolean(wikipediaTitle),
     source_url: enrichment.source_url || topic.source_url || undefined,
     blurb: enrichment.blurb || topic.blurb || enrichment.wikidata_description || "",
+    blurb_source: enrichment.blurb_source || (topic.blurb ? "input" : undefined),
     true_lat: trueLat,
     true_lng: trueLng,
     coordinate_source: enrichment.coordinate_source,
@@ -208,12 +268,46 @@ export function buildCandidate(topic, enrichment = {}) {
     zoom: enrichment.zoom ?? topic.zoom ?? 0,
     distance_m: distanceM == null ? undefined : Math.round(distanceM),
     approximation_level: approximationLevel(distanceM),
-    manual_review_required: !playable || !topic.blurb && !enrichment.blurb,
+    manual_review_required: !playable || !wikipediaTitle || (!topic.blurb && !enrichment.blurb),
   };
+
+  const resolution_status = resolveCandidateStatus(candidate);
 
   return {
     ...candidate,
+    resolution_status,
     score: scoreCandidate(candidate),
+  };
+}
+
+export function exportUnresolvedReport(candidates) {
+  const counts = {};
+  const byStatus = {};
+
+  for (const c of candidates) {
+    const status = c.resolution_status || resolveCandidateStatus(c);
+    counts[status] = (counts[status] ?? 0) + 1;
+    if (status === "playable") continue;
+    if (!byStatus[status]) byStatus[status] = [];
+    byStatus[status].push({
+      id: c.id,
+      answerline: c.answerline,
+      ...(c.raw_answerline ? { raw_answerline: c.raw_answerline } : {}),
+      frequency: c.frequency,
+      category: c.category,
+      subcategory: c.subcategory,
+      wikidata_qid: c.wikidata_qid,
+      wikipedia_title: c.wikipedia_title,
+      entity_kind: c.entity_kind,
+      true_lat: c.true_lat,
+      true_lng: c.true_lng,
+    });
+  }
+
+  return {
+    total: candidates.length,
+    counts,
+    unresolved: byStatus,
   };
 }
 

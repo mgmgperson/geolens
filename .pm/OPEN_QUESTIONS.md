@@ -27,8 +27,8 @@ Tracking the original 10 handoff questions from [VISION.md](VISION.md) plus new 
    - **Status:** Answered.
    - **Current answer:** Official QBReader JSON endpoint `GET https://www.qbreader.org/api/frequency-list` (20 req/s rate limit; supports `category`, `subcategory`, `alternateSubcategory`, `difficulties`, `questionType`, `limit`, `minYear`, `maxYear`), returning sorted `[{ answer, frequency }]`. Ingestion script is the next milestone ([ROADMAP.md](ROADMAP.md) P4).
 9. **How should answerlines be normalized?**
-   - **Status:** Open.
-   - **Current answer:** `normalizeAnswerline` in `tools/academic-map/src/core.mjs` currently only collapses whitespace and trims quotes; full quizbowl normalization (`[accept …]`, HTML tags, parentheticals) is still needed.
+   - **Status:** Answered (v1 implemented).
+   - **Current answer:** `cleanQuizbowlAnswerline` in `tools/academic-map/src/core.mjs` strips HTML tags (`<b>`, `<u>`, etc.), `[accept/or/prompt ...]` brackets, `(accept/or/prompt ...)` parentheticals, and trailing punctuation while preserving `raw_answerline` for reference. Refine as new edge cases appear in `unresolved.json`.
 10. **How much data should be bundled directly into the extension vs fetched from a local/static hosted JSON file?**
     - **Status:** Partial (bundled for MVP, revisit at scale).
     - **Current answer:** Compact `trivia-index.min.json` is bundled as a `web_accessible_resources` asset via `manifest.json` + `vite.config.ts`. Revisit external/static hosting once the catalog passes ~1,000 items.

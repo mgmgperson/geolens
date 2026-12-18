@@ -5,17 +5,18 @@ Last updated: 2026-12-18
 ## Built & Working
 
 - **Extension core:** GeoLens Chrome MV3 extension (`v0.2.0`) works for classic GeoGuessr stats tracking (world map choropleth + games tab).
-- **Academic map pipeline (`tools/academic-map/`):** Dependency-free Node ESM pipeline (`src/build.mjs`, `src/core.mjs`) reads CSV/JSON/JSONL topic lists, resolves Wikidata entities and coordinates (`P625`, falling back to `P276`/`P706` → `P625`), probes Google Street View Metadata in concentric bearing/radius rings (`0–2500 m`), caches responses in `tools/academic-map/cache/`, scores candidates, and emits:
-  - `tools/academic-map/generated/candidates.json` (rich metadata, stays outside bundle)
-  - `tools/academic-map/generated/geoguessr-locations.json` (GeoGuessr import JSON)
-  - `tools/academic-map/generated/trivia-index.min.json` (compact extension index)
+- **Academic map pipeline (`tools/academic-map/src/`):** Modular dependency-free Node ESM pipeline split into `io.mjs` (cache/rate-limiter/fetch), `core.mjs` (answerline cleaning, summarization, scoring, exports), `qbreader.mjs` (`GET /api/frequency-list` ingestion + deduplication), `wikidata.mjs` (Wikidata resolution + entity-kind filtering for people & broad polities + Wikipedia REST summary blurbs), `streetview.mjs` (concentric official Street View Metadata probing), and `build.mjs` (CLI orchestrator). Emits:
+  - `tools/academic-map/generated/candidates.json` (rich metadata, gitignored)
+  - `tools/academic-map/generated/geoguessr-locations.json` (GeoGuessr import JSON, gitignored)
+  - `tools/academic-map/generated/trivia-index.min.json` (compact extension index, auto-synced to `src/assets/academic-map/trivia-index.min.json`)
+  - `tools/academic-map/generated/unresolved.json` (grouped report of `no_wikidata_match`, `no_wikipedia_link`, `skipped_person`, `skipped_broad_polity`, `no_coordinates`, `no_streetview`)
 - **Current 5-topic MVP seed (`tools/academic-map/input/topics.csv`):**
   - `haymarket_affair` (12 m, `exact`, hand-written blurb)
   - `council_of_nicaea` (7 m, `exact`, hand-written blurb)
   - `peace_of_westphalia` (91 m, `exact`, Wikidata description)
   - `battle_of_hastings` (150 m, `nearby`, Wikidata description)
   - `seneca_falls_convention` (162 m, `nearby`, Wikidata description)
-- **Checks:** `npm test` (8/8 passing across `core.test.mjs` and `triviaMatcher.test.mjs`), `npm run typecheck` (`tsc --noEmit`, exit 0), and `npm run build` (using Node 24; Vite 7 requires Node 20.19+ or 22.12+) all pass.
+- **Checks:** `npm test` (12/12 passing across `core.test.mjs`, `qbreader.test.mjs`, and `triviaMatcher.test.mjs`), `npm run typecheck` (`tsc --noEmit`, exit 0), and `npm run build` (using Node 24) all pass. Smoke-tested `npm run academic:qbreader -- --category History --limit 25` live against `qbreader.org/api/frequency-list`.
 - **Trivia asset sync:** `tools/academic-map/src/build.mjs` automatically syncs `trivia-index.min.json` to `src/assets/academic-map/trivia-index.min.json` when writing to the default `--out` folder (overridable via `--sync-asset` / `--no-sync-asset`). All three copies (`generated/`, `src/assets/`, and `build/assets/`) are byte-for-byte identical with the official-only 5-topic index.
 - **Network-based classic game detection (verified live):** `src/extension/pageHook.ts` (MV3 `MAIN`-world content script at `document_start`) wraps `window.fetch` for `/api/v3/games` and `/api/v3/games/<token>`, forwarding cloned JSON payloads to `src/capture/gameNetworkDetector.ts` → `src/extension/content.ts`. Live playtest confirmed both classic game saving and `RoundTriviaPanel` work end-to-end. Legacy DOM detectors (`finishDetector.ts`, `startDetector.ts`) have been removed.
 - **Post-round trivia panel (`RoundTriviaPanel.tsx`):** Displays title, answerline, blurb, `category` / `subcategory` pills only (removed approximation/match-distance pills), and source link.

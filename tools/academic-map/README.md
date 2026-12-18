@@ -22,9 +22,19 @@ Optional MVP fields include `subcategory`, `frequency`, `wikidata_qid`, `true_la
 
 ## Usage
 
+Fetch quizbowl answerlines and frequencies from QBReader first:
+
 ```bash
-npm run academic:build -- --input tools/academic-map/input/topics.csv
+npm run academic:qbreader -- --category History --limit 250
 ```
+
+Then build the map and trivia index from any CSV, JSON, or JSONL input:
+
+```bash
+npm run academic:build -- --input tools/academic-map/input/qbreader-history.json --official-only
+```
+
+By default, `build.mjs` skips humans (`P31=Q5`) and whole countries/empires/dynasties (pass `--include-people` or `--include-broad-polities` to include them), pulls 1–2 sentence Wikipedia REST summaries when no manual blurb is supplied, and writes `unresolved.json` tracking any topics that failed Wikidata, Wikipedia, coordinate, or Street View resolution.
 
 By default, the builder reuses matching entries from the existing `generated/candidates.json` instead of recomputing them. Use `--refresh` to force all selected topics to be regenerated.
 
