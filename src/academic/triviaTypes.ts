@@ -12,6 +12,7 @@ export interface TriviaItem {
   dropLat: number;
   dropLng: number;
   panoId?: string;
+  clues?: string[];
 }
 
 export interface TriviaIndex {

@@ -26,34 +26,31 @@ export function getClassicGameTokenFromUrl(url: string = location.href): string 
 export function onGameTokenChange(cb: (token: string | null) => void): () => void {
     let last = getClassicGameTokenFromUrl();
 
-    const emitIfChanged = () => {
-        const cur = getClassicGameTokenFromUrl();
+    const emitIfChanged = (href?: string) => {
+        const cur = getClassicGameTokenFromUrl(href ?? location.href);
         if (cur !== last) {
-        last = cur;
-        cb(cur);
+            last = cur;
+            cb(cur);
         }
     };
 
-    const origPush = history.pushState;
-    const origReplace = history.replaceState;
-
-    history.pushState = function (this: History, ...args: Parameters<History['pushState']>) {
-        origPush.apply(this, args);
-        emitIfChanged();
+    const onMessage = (event: MessageEvent) => {
+        if (event.source !== window) return;
+        const payload = event.data;
+        if (payload?.source === "geolens-network" && payload?.type === "url-change") {
+            emitIfChanged(typeof payload.href === "string" ? payload.href : undefined);
+        }
     };
 
-    history.replaceState = function (this: History, ...args: Parameters<History['replaceState']>) {
-        origReplace.apply(this, args);
-        emitIfChanged();
-    };
+    const onPopState = () => emitIfChanged();
 
-    window.addEventListener("popstate", emitIfChanged);
+    window.addEventListener("message", onMessage);
+    window.addEventListener("popstate", onPopState);
 
     cb(last);
 
     return () => {
-        history.pushState = origPush;
-        history.replaceState = origReplace;
-        window.removeEventListener("popstate", emitIfChanged);
+        window.removeEventListener("message", onMessage);
+        window.removeEventListener("popstate", onPopState);
     };
 }

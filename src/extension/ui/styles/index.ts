@@ -367,7 +367,9 @@ export const ui = {
     top: 96,
     zIndex: z,
     width: collapsed ? 260 : "min(360px, calc(100vw - 36px))",
-    maxHeight: "min(430px, calc(100vh - 128px))",
+    maxHeight: "min(460px, calc(100vh - 128px))",
+    display: "flex",
+    flexDirection: "column",
     borderRadius: 14,
     background: "rgba(18,18,22,0.96)",
     border: "1px solid rgba(255,255,255,0.14)",
@@ -381,6 +383,7 @@ export const ui = {
     display: "flex",
     justifyContent: "space-between",
     gap: 10,
+    flexShrink: 0,
     padding: "12px 12px 10px",
     borderBottom: "1px solid rgba(255,255,255,0.09)",
   } satisfies CSSProperties,
@@ -416,7 +419,10 @@ export const ui = {
 
   triviaBody: {
     padding: 12,
-    overflow: "auto",
+    flex: 1,
+    minHeight: 0,
+    overflowY: "auto" as const,
+    overscrollBehavior: "contain" as const,
   } satisfies CSSProperties,
 
   triviaAnswer: {
@@ -463,5 +469,56 @@ export const ui = {
     fontSize: 12,
     fontWeight: 800,
     textDecoration: "none",
+  } satisfies CSSProperties,
+
+  triviaClueList: {
+    margin: "8px 0 0",
+    padding: 0,
+    listStyle: "none",
+    display: "flex",
+    flexDirection: "column" as const,
+    gap: 8,
+  } satisfies CSSProperties,
+
+  triviaClueItem: {
+    padding: "8px 10px",
+    borderRadius: 10,
+    background: "rgba(255,255,255,0.05)",
+    border: "1px solid rgba(255,255,255,0.08)",
+    color: "rgba(255,255,255,0.88)",
+    fontSize: 12.5,
+    lineHeight: 1.45,
+  } satisfies CSSProperties,
+
+  triviaClueIndex: {
+    color: "rgba(130,190,255,0.9)",
+    fontSize: 10.5,
+    fontWeight: 800,
+    textTransform: "uppercase" as const,
+    marginBottom: 3,
+  } satisfies CSSProperties,
+
+  triviaActionBtn: {
+    marginTop: 10,
+    padding: "6px 10px",
+    borderRadius: 8,
+    border: "1px solid rgba(80,160,255,0.35)",
+    background: "rgba(80,160,255,0.16)",
+    color: "rgba(222,238,255,0.98)",
+    cursor: "pointer",
+    fontSize: 12,
+    fontWeight: 800,
+  } satisfies CSSProperties,
+
+  triviaSecondaryBtn: {
+    marginTop: 10,
+    padding: "5px 9px",
+    borderRadius: 8,
+    border: "1px solid rgba(255,255,255,0.14)",
+    background: "rgba(255,255,255,0.06)",
+    color: "rgba(255,255,255,0.8)",
+    cursor: "pointer",
+    fontSize: 11.5,
+    fontWeight: 700,
   } satisfies CSSProperties,
 };

@@ -73,7 +73,7 @@ async function importCurrentRoundResult() {
 }
 
 test("decodes hex-encoded GeoGuessr panoIds and detects round result state", async () => {
-  const { decodePanoId, getCurrentRoundResult, isRoundResultState } = await importCurrentRoundResult();
+  const { decodePanoId, getActiveRoundLocation, getCurrentRoundResult, isRoundResultState } = await importCurrentRoundResult();
   const plainPano = "NnwvadsCj5SBgXXu4xYthw";
   const hexPano = Buffer.from(plainPano, "ascii").toString("hex");
 
@@ -86,6 +86,9 @@ test("decodes hex-encoded GeoGuessr panoIds and detects round result state", asy
     player: { guesses: [] },
   };
   assert.equal(isRoundResultState(inProgress), false);
+  const active = getActiveRoundLocation("tok123", inProgress);
+  assert.equal(active.roundIndex, 0);
+  assert.equal(active.panoId, plainPano);
 
   const afterGuess = {
     state: "started",
@@ -93,6 +96,7 @@ test("decodes hex-encoded GeoGuessr panoIds and detects round result state", asy
     player: { guesses: [{ lat: 41.9, lng: -87.6 }] },
   };
   assert.equal(isRoundResultState(afterGuess), true);
+  assert.equal(getActiveRoundLocation("tok123", afterGuess), null);
 
   const round = getCurrentRoundResult("tok123", afterGuess);
   assert.equal(round.roundIndex, 0);

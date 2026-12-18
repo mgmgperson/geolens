@@ -13,6 +13,31 @@
   const CLASSIC_GAME_PATH_RE = /^\/api\/v3\/games(?:\/([A-Za-z0-9_-]+))?$/;
   const origFetch = window.fetch;
 
+  let lastHref = window.location.href;
+  function notifyUrlChange() {
+    const href = window.location.href;
+    if (href === lastHref) return;
+    lastHref = href;
+    window.postMessage(
+      { source: MESSAGE_SOURCE, type: "url-change", href },
+      window.location.origin
+    );
+  }
+
+  const origPushState = history.pushState;
+  const origReplaceState = history.replaceState;
+  history.pushState = function (...args: Parameters<History["pushState"]>) {
+    const res = origPushState.apply(this, args);
+    notifyUrlChange();
+    return res;
+  };
+  history.replaceState = function (...args: Parameters<History["replaceState"]>) {
+    const res = origReplaceState.apply(this, args);
+    notifyUrlChange();
+    return res;
+  };
+  window.addEventListener("popstate", notifyUrlChange);
+
   function parseRequestInfo(input: RequestInfo | URL, init?: RequestInit): { url: URL; method: string } | null {
     try {
       const rawUrl =

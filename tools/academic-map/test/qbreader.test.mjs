@@ -3,11 +3,13 @@ import test from "node:test";
 import {
   buildCandidate,
   cleanQuizbowlAnswerline,
+  collectCandidateWarnings,
   exportUnresolvedReport,
   normalizeTopic,
+  splitTossupIntoClues,
   summarizeExtract,
 } from "../src/core.mjs";
-import { buildQbreaderFrequencyUrl, normalizeQbreaderRows } from "../src/qbreader.mjs";
+import { buildQbreaderFrequencyUrl, normalizeQbreaderRows, selectBestTossupClues } from "../src/qbreader.mjs";
 
 test("cleans QBReader HTML tags and bracketed/parenthetical directives", () => {
   assert.equal(
@@ -31,6 +33,13 @@ test("summarizes Wikipedia extracts cleanly at sentence boundaries", () => {
   assert.equal(
     summary,
     "The Haymarket affair was the aftermath of a bombing in Chicago in 1886. It began as a peaceful rally in support of workers striking for an eight-hour work day."
+  );
+
+  const corinth =
+    "Corinth was a city-state (polis) on the Isthmus of Corinth, the narrow stretch of land that joins the Peloponnese peninsula to mainland Greece, roughly halfway between Athens and Sparta. The modern city of Corinth is located approximately 5 kilometres (3.1 mi) northeast of the ancient ruins.";
+  assert.equal(
+    summarizeExtract(corinth, 260),
+    "Corinth was a city-state (polis) on the Isthmus of Corinth, the narrow stretch of land that joins the Peloponnese peninsula to mainland Greece, roughly halfway between Athens and Sparta."
   );
 
   const singleLong = "A".repeat(300);
@@ -112,4 +121,71 @@ test("tracks unresolved statuses cleanly for Wikidata/Wikipedia/person/coord/Str
   });
   assert.equal(report.unresolved.skipped_person[0].id, "napoleon");
   assert.equal(report.unresolved.no_wikipedia_link[0].id, "unlinked_entity");
+});
+
+test("splits pyramidal tossup into clean clues without breaking on abbreviations", () => {
+  const tossup =
+    "During this battle, Gen. George Meade defended Cemetery Ridge against U.S. Confederate forces. (*) Earlier, St. Augustine was not involved here. For 10 points, name this 1863 Pennsylvania battle.";
+  const clues = splitTossupIntoClues(tossup);
+  assert.equal(clues.length, 3);
+  assert.equal(
+    clues[0],
+    "During this battle, Gen. George Meade defended Cemetery Ridge against U.S. Confederate forces."
+  );
+  assert.equal(clues[1], "Earlier, St. Augustine was not involved here.");
+  assert.equal(clues[2], "For 10 points, name this 1863 Pennsylvania battle.");
+});
+
+test("selects best matching QBReader tossup for a topic", () => {
+  const queryResponse = {
+    tossups: {
+      questionArray: [
+        {
+          question_sanitized: "Sentence one about something else entirely. Sentence two is here too.",
+          answer_sanitized: "Battle of Antietam",
+          set: { name: "2020 ACF", year: 2020 },
+        },
+        {
+          question_sanitized:
+            "On the first day of this battle, John Reynolds was killed near McPherson Ridge. On the second day, Joshua Chamberlain held Little Round Top. For 10 points, name this 1863 battle.",
+          answer_sanitized: "Battle of Gettysburg",
+          set: { name: "2023 ACF Fall", year: 2023 },
+        },
+      ],
+    },
+  };
+
+  const result = selectBestTossupClues(queryResponse, { answerline: "Battle of Gettysburg" });
+  assert.equal(result.clues.length, 3);
+  assert.equal(result.clues_source, "qbreader:2023 ACF Fall");
+  assert.equal(result.clue_answer_matched, true);
+  assert.ok(result.clues[0].includes("John Reynolds"));
+});
+
+test("flags title mismatch, indirect coords, and clue mismatch on playable candidates", () => {
+  const suspicious = buildCandidate(normalizeTopic({ answerline: "Philadelphia", category: "History" }), {
+    wikidata_qid: "Q3805",
+    wikipedia_title: "Amman",
+    coordinate_source: "wikidata:P276->P625",
+    true_lat: 31.95,
+    true_lng: 35.93,
+    drop_lat: 31.95,
+    drop_lng: 35.93,
+    panoId: "p1",
+    blurb: "Amman.",
+    clues: ["Clue 1.", "Clue 2."],
+    clue_answer_matched: false,
+  });
+
+  assert.deepEqual(suspicious.warnings, ["title_mismatch", "indirect_coord", "clue_answer_mismatch"]);
+
+  const commaQualified = collectCandidateWarnings({
+    answerline: "Cherokee",
+    wikipedia_title: "Cherokee, Iowa",
+  });
+  assert.deepEqual(commaQualified, ["title_mismatch"]);
+
+  const report = exportUnresolvedReport([suspicious]);
+  assert.equal(report.flagged_playable_count, 1);
+  assert.equal(report.flagged_playable[0].id, "philadelphia");
 });

@@ -25,22 +25,104 @@ export function cleanQuizbowlAnswerline(value) {
   );
 }
 
+const COMMON_ABBREV_RE = /\b(?:St|Dr|Mr|Mrs|Ms|Prof|Jr|Sr|Gen|Col|Capt|Lt|Pres|Gov|Sen|Rep|Rev|Mt|Ft|No|Vol|vs|v|ca|c|etc|U\.S|U\.K|A\.D|B\.C|B\.C\.E|C\.E)\.$/i;
+const SINGLE_INITIAL_RE = /\b[A-Z]\.$/;
+
 /**
- * Condenses a Wikipedia summary extract into 1–2 clean sentences within maxChars.
+ * Splits a QBReader tossup question into progressive pyramidal sentence clues.
+ * Strips HTML tags and (*) power marks while avoiding splits on common abbreviations.
+ */
+export function splitTossupIntoClues(questionText, maxClues = 6) {
+  const cleaned = String(questionText ?? "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\(\*\)/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!cleaned) return [];
+
+  const tokens = cleaned.split(/\s+/);
+  const clues = [];
+  let current = [];
+
+  for (const token of tokens) {
+    current.push(token);
+    const endsSentence = /[.!?]["”’')\]]*$/.test(token);
+    if (!endsSentence) continue;
+
+    const bare = token.replace(/["”’')\]]+$/, "");
+    if (COMMON_ABBREV_RE.test(bare) || SINGLE_INITIAL_RE.test(bare)) continue;
+
+    const sentence = current.join(" ").trim();
+    if (sentence.length >= 20) {
+      clues.push(sentence);
+      current = [];
+      if (clues.length >= maxClues) break;
+    }
+  }
+
+  if (current.length && clues.length < maxClues) {
+    const tail = current.join(" ").trim();
+    if (tail.length >= 15) clues.push(tail);
+  }
+
+  return clues;
+}
+
+/**
+ * Splits text into complete sentences without breaking on decimals (e.g. "3.1"),
+ * common abbreviations ("U.S.", "St."), or periods inside parentheses.
+ */
+export function splitIntoSentences(text) {
+  const clean = normalizeAnswerline(text);
+  if (!clean) return [];
+
+  const tokens = clean.split(/\s+/);
+  const sentences = [];
+  let current = [];
+  let parenDepth = 0;
+
+  for (const token of tokens) {
+    current.push(token);
+    for (const ch of token) {
+      if (ch === "(") parenDepth++;
+      else if (ch === ")" && parenDepth > 0) parenDepth--;
+    }
+
+    if (parenDepth > 0) continue;
+    const endsSentence = /[.!?]["”’')\]]*$/.test(token);
+    if (!endsSentence) continue;
+
+    const bare = token.replace(/["”’')\]]+$/, "");
+    if (COMMON_ABBREV_RE.test(bare) || SINGLE_INITIAL_RE.test(bare)) continue;
+
+    sentences.push(current.join(" ").trim());
+    current = [];
+  }
+
+  if (current.length) {
+    sentences.push(current.join(" ").trim());
+  }
+
+  return sentences;
+}
+
+/**
+ * Condenses a Wikipedia summary extract into 1–2 complete sentences within maxChars.
+ * Stops after the first sentence if it is already substantial (>= 140 chars).
  */
 export function summarizeExtract(extract, maxChars = 260) {
   const clean = normalizeAnswerline(extract);
   if (!clean) return "";
-  if (clean.length <= maxChars) return clean;
 
-  const sentences = clean.match(/[^.!?]+[.!?]+/g) ?? [clean];
+  const sentences = splitIntoSentences(clean);
   let out = "";
-  for (const rawSentence of sentences) {
-    const sentence = rawSentence.trim();
+  for (const sentence of sentences) {
     if (!sentence) continue;
     const next = out ? `${out} ${sentence}` : sentence;
     if (next.length <= maxChars) {
       out = next;
+      if (out.length >= 140) break;
     } else {
       break;
     }
@@ -208,6 +290,38 @@ export function scoreCandidate(candidate) {
   ).toFixed(4));
 }
 
+/**
+ * Flags suspicious matches so large 1k+ builds only need manual review on a small subset.
+ */
+export function collectCandidateWarnings(candidate) {
+  const warnings = [];
+  const answerSlug = slugify(candidate.answerline);
+  const wikiSlug = candidate.wikipedia_title ? slugify(candidate.wikipedia_title) : "";
+
+  if (wikiSlug && answerSlug) {
+    const directOverlap = wikiSlug.includes(answerSlug) || answerSlug.includes(wikiSlug);
+    const hasUnexpectedCommaQualifier =
+      candidate.wikipedia_title.includes(",") && !candidate.answerline.includes(",");
+    if (!directOverlap || hasUnexpectedCommaQualifier) {
+      warnings.push("title_mismatch");
+    }
+  }
+
+  if (
+    typeof candidate.coordinate_source === "string" &&
+    (candidate.coordinate_source.startsWith("wikidata:P276") ||
+      candidate.coordinate_source.startsWith("wikidata:P706"))
+  ) {
+    warnings.push("indirect_coord");
+  }
+
+  if (Array.isArray(candidate.clues) && candidate.clues.length > 0 && candidate.clue_answer_matched === false) {
+    warnings.push("clue_answer_mismatch");
+  }
+
+  return warnings;
+}
+
 export function resolveCandidateStatus(candidate) {
   if (candidate.playable) return "playable";
   if (candidate.entity_kind === "person" && candidate.true_lat == null) return "skipped_person";
@@ -248,6 +362,9 @@ export function buildCandidate(topic, enrichment = {}) {
     source_url: enrichment.source_url || topic.source_url || undefined,
     blurb: enrichment.blurb || topic.blurb || enrichment.wikidata_description || "",
     blurb_source: enrichment.blurb_source || (topic.blurb ? "input" : undefined),
+    ...(Array.isArray(enrichment.clues) && enrichment.clues.length ? { clues: enrichment.clues } : {}),
+    ...(enrichment.clues_source ? { clues_source: enrichment.clues_source } : {}),
+    ...(enrichment.clue_answer_matched != null ? { clue_answer_matched: enrichment.clue_answer_matched } : {}),
     true_lat: trueLat,
     true_lng: trueLng,
     coordinate_source: enrichment.coordinate_source,
@@ -272,10 +389,12 @@ export function buildCandidate(topic, enrichment = {}) {
   };
 
   const resolution_status = resolveCandidateStatus(candidate);
+  const warnings = collectCandidateWarnings(candidate);
 
   return {
     ...candidate,
     resolution_status,
+    ...(warnings.length ? { warnings } : {}),
     score: scoreCandidate(candidate),
   };
 }
@@ -283,11 +402,24 @@ export function buildCandidate(topic, enrichment = {}) {
 export function exportUnresolvedReport(candidates) {
   const counts = {};
   const byStatus = {};
+  const flaggedPlayable = [];
 
   for (const c of candidates) {
     const status = c.resolution_status || resolveCandidateStatus(c);
     counts[status] = (counts[status] ?? 0) + 1;
-    if (status === "playable") continue;
+    if (status === "playable") {
+      const warnings = c.warnings ?? collectCandidateWarnings(c);
+      if (warnings.length) {
+        flaggedPlayable.push({
+          id: c.id,
+          answerline: c.answerline,
+          wikipedia_title: c.wikipedia_title,
+          coordinate_source: c.coordinate_source,
+          warnings,
+        });
+      }
+      continue;
+    }
     if (!byStatus[status]) byStatus[status] = [];
     byStatus[status].push({
       id: c.id,
@@ -307,6 +439,8 @@ export function exportUnresolvedReport(candidates) {
   return {
     total: candidates.length,
     counts,
+    flagged_playable_count: flaggedPlayable.length,
+    flagged_playable: flaggedPlayable,
     unresolved: byStatus,
   };
 }
@@ -343,6 +477,7 @@ export function exportTriviaIndex(candidates) {
       dropLat: c.drop_lat,
       dropLng: c.drop_lng,
       ...(c.panoId ? { panoId: c.panoId } : {}),
+      ...(Array.isArray(c.clues) && c.clues.length ? { clues: c.clues } : {}),
     };
     if (c.panoId) byPanoId[c.panoId] = c.id;
   }

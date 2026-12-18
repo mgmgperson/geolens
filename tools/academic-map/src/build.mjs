@@ -9,6 +9,7 @@ import {
   readTopicRows,
 } from "./core.mjs";
 import { createRateLimiter, loadDotEnv, readJsonIfExists, writeJson } from "./io.mjs";
+import { fetchQbreaderCluesForTopic } from "./qbreader.mjs";
 import { enrichFromWikidata } from "./wikidata.mjs";
 import { resolveStreetView } from "./streetview.mjs";
 
@@ -26,6 +27,7 @@ function parseArgs(argv) {
     else if (arg === "--official-only") args.officialOnly = true;
     else if (arg === "--include-people") args.includePeople = true;
     else if (arg === "--include-broad-polities") args.includeBroadPolities = true;
+    else if (arg === "--no-clues") args.noClues = true;
     else if (arg === "--refresh" || arg === "--refresh-all") args.refresh = true;
     else if (arg === "--sync-asset") args.syncAsset = true;
     else if (arg === "--no-sync-asset") args.syncAsset = false;
@@ -51,6 +53,7 @@ function canReuseCandidate(candidate, options) {
   if (!officialOnly && candidate.streetview_official_only === true) return false;
   if (options.includePeople && candidate.resolution_status === "skipped_person") return false;
   if (options.includeBroadPolities && candidate.resolution_status === "skipped_broad_polity") return false;
+  if (!options.noClues && candidate.playable && !Array.isArray(candidate.clues)) return false;
   return true;
 }
 
@@ -65,7 +68,16 @@ async function enrichTopic(topic, cacheDir, options = {}) {
     officialOnly: options.officialOnly,
     rateLimiter: options.streetViewRateLimiter,
   });
-  return { ...wikidata, ...streetView };
+  const merged = { ...wikidata, ...streetView };
+  const isPlayable = Boolean(merged.panoId || topic.panoId) &&
+    (merged.drop_lat ?? topic.drop_lat) != null &&
+    (merged.drop_lng ?? topic.drop_lng) != null;
+
+  const clues = isPlayable && !options.noClues
+    ? await fetchQbreaderCluesForTopic(topic, cacheDir, options.qbreaderRateLimiter).catch(() => ({}))
+    : {};
+
+  return { ...merged, ...clues };
 }
 
 async function main() {
@@ -79,8 +91,9 @@ async function main() {
   const selected = Number.isFinite(args.limit) ? topics.slice(0, args.limit) : topics;
   const existingCandidates = args.refresh ? new Map() : await readExistingCandidates(candidatesPath);
 
-  const wikiRateLimiter = createRateLimiter(120);
+  const wikiRateLimiter = createRateLimiter(500);
   const streetViewRateLimiter = createRateLimiter(50);
+  const qbreaderRateLimiter = createRateLimiter(120);
 
   const candidates = [];
   let reused = 0;
@@ -98,8 +111,10 @@ async function main() {
       officialOnly: args.officialOnly,
       includePeople: args.includePeople,
       includeBroadPolities: args.includeBroadPolities,
+      noClues: args.noClues,
       wikiRateLimiter,
       streetViewRateLimiter,
+      qbreaderRateLimiter,
     });
     candidates.push(buildCandidate(topic, enrichment));
     refreshed++;

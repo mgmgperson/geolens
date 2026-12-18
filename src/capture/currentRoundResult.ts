@@ -92,3 +92,26 @@ export function getCurrentRoundResult(token: string, raw: any): CurrentRoundResu
     panoId: getRoundPanoId(round),
   };
 }
+
+/**
+ * Returns the currently active (unguessed) round location for an in-progress classic game,
+ * used to power spoiler-free in-round quizbowl clues.
+ */
+export function getActiveRoundLocation(token: string, raw: any): CurrentRoundResult | null {
+  if (isRoundResultState(raw)) return null;
+  const rounds = Array.isArray(raw?.rounds) ? raw.rounds : [];
+  if (rounds.length === 0) return null;
+
+  const roundIndex = rounds.length - 1;
+  const round = rounds[roundIndex];
+  const lat = num(round?.lat);
+  const lng = num(round?.lng);
+  if (lat == null || lng == null) return null;
+
+  return {
+    token,
+    roundIndex,
+    actual: { lat, lng },
+    panoId: getRoundPanoId(round),
+  };
+}

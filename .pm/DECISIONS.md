@@ -18,3 +18,9 @@
 
 - **Use `MAIN`-world `window.fetch` interception instead of DOM class observers:** GeoGuessr's classic results UI redesign removed `result-layout_root__`, breaking both game saving and the trivia popup. Intercepting `/api/v3/games` responses in a `MAIN`-world content script (`src/extension/pageHook.ts`) is immune to UI redesigns, avoids redundant API fetches, and establishes the pattern needed for Duels later.
 - **Keep automated trivia in the extension (confirmed):** GeoGuessr's native Map Maker Trivia field does not survive JSON export, confirming that bulk trivia must be served by GeoLens (`trivia-index.min.json`).
+
+## 2026-12-18 (Hybrid GeoGuessr × Quizbowl Mode)
+
+- **Opt-in in-round pyramidal clues (starts collapsed):** On active rounds for matched locations with QBReader clues, `RoundTriviaPanel` starts collapsed as a spoiler-free `"Round N · Quizbowl Clue 1/K"` bar (never revealing title, answerline, or blurb until after the guess) and auto-expands into full Reveal Mode once the guess is submitted.
+- **Reject broad-polity `P276` fallbacks & multi-theater wars for direct coordinate drops:** Multi-theater wars (WWI, Thirty Years' War), famines, and subnational states/provinces/continents are skipped from naive centroid drops; clue-anchored locationizing is deferred to Phase B.
+- **Wikipedia-first canonical entity resolution:** Resolve answerlines via English Wikipedia `action=query&redirects=1&prop=pageprops&ppprop=wikibase_item` first, falling back to category-scoped Wikipedia search (`list=search`) for disambiguation pages and Wikidata `wbsearchentities` last. Prevents Wikidata search mis-matches like `Philadelphia` → Amman, `Mecca` → Mecca, CA, and `Cherokee` → Cherokee, IA.

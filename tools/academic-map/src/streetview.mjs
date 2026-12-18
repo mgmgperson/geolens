@@ -57,10 +57,16 @@ export function buildStreetViewProbeRings(origin) {
   return rings;
 }
 
-async function cachedStreetViewJson(cachePath, fetcher) {
+async function cachedStreetViewJson(cachePath, origin, fetcher) {
   const cached = await readJsonIfExists(cachePath);
   const staleZeroResult = cached?.status === "ZERO_RESULTS" && !Array.isArray(cached.probes);
-  if (cached && cached.status !== "REQUEST_DENIED" && !cached.legacySingleProbe && !staleZeroResult) {
+  const cachedOrigin = cached?.probes?.[0]?.query;
+  const originChanged =
+    cachedOrigin != null &&
+    Number.isFinite(cachedOrigin.lat) &&
+    Number.isFinite(cachedOrigin.lng) &&
+    distanceMeters(origin, cachedOrigin) > 500;
+  if (cached && cached.status !== "REQUEST_DENIED" && !cached.legacySingleProbe && !staleZeroResult && !originChanged) {
     return cached;
   }
   const value = await fetcher();
@@ -88,7 +94,7 @@ export async function resolveStreetView(enrichment, topic, cacheDir, options = {
   const cachePath = join(cacheDir, "streetview", `${topic.id}${officialOnly ? ".official" : ""}.json`);
   const origin = { lat: enrichment.true_lat, lng: enrichment.true_lng };
 
-  const json = await cachedStreetViewJson(cachePath, async () => {
+  const json = await cachedStreetViewJson(cachePath, origin, async () => {
     const byPano = new Map();
     const probes = [];
     for (const ring of buildStreetViewProbeRings(origin)) {

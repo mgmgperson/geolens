@@ -173,5 +173,1930 @@
     "category": "History",
     "frequency": 43,
     "frequency_source": "qbreader"
+  },
+  {
+    "id": "california",
+    "answerline": "California",
+    "category": "History",
+    "frequency": 42,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "georgia",
+    "answerline": "Georgia",
+    "category": "History",
+    "frequency": 42,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "new_york_city",
+    "answerline": "New York City",
+    "category": "History",
+    "frequency": 42,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "romania",
+    "answerline": "Romania",
+    "category": "History",
+    "frequency": 42,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "sicily",
+    "answerline": "Sicily",
+    "category": "History",
+    "frequency": 42,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "maori",
+    "answerline": "Maori",
+    "category": "History",
+    "frequency": 41,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "new_zealand",
+    "answerline": "New Zealand",
+    "category": "History",
+    "frequency": 41,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "ethiopia",
+    "answerline": "Ethiopia",
+    "category": "History",
+    "frequency": 40,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "genghis_khan",
+    "answerline": "Genghis Khan",
+    "category": "History",
+    "frequency": 40,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "tang_dynasty",
+    "answerline": "Tang Dynasty",
+    "category": "History",
+    "frequency": 40,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "athens",
+    "answerline": "Athens",
+    "category": "History",
+    "frequency": 39,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "mao_zedong",
+    "answerline": "Mao Zedong",
+    "category": "History",
+    "frequency": 39,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "oliver_cromwell",
+    "answerline": "Oliver Cromwell",
+    "category": "History",
+    "frequency": 38,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "babylon",
+    "answerline": "Babylon",
+    "category": "History",
+    "frequency": 37,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "simon_bolivar",
+    "answerline": "Simon Bolivar",
+    "category": "History",
+    "frequency": 37,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "canada",
+    "answerline": "Canada",
+    "category": "History",
+    "frequency": 36,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "incan_empire",
+    "answerline": "Incan empire",
+    "category": "History",
+    "frequency": 36,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "ireland",
+    "answerline": "Ireland",
+    "category": "History",
+    "frequency": 36,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "prague",
+    "answerline": "Prague",
+    "category": "History",
+    "frequency": 36,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "china",
+    "answerline": "China",
+    "category": "History",
+    "frequency": 35,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "baghdad",
+    "answerline": "Baghdad",
+    "category": "History",
+    "frequency": 34,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "berlin",
+    "answerline": "Berlin",
+    "category": "History",
+    "frequency": 34,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "justinian_i",
+    "answerline": "Justinian I",
+    "category": "History",
+    "frequency": 34,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "otto_von_bismarck",
+    "answerline": "Otto von Bismarck",
+    "category": "History",
+    "frequency": 34,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "russia",
+    "answerline": "Russia",
+    "category": "History",
+    "frequency": 34,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "the_netherlands",
+    "answerline": "The Netherlands",
+    "category": "History",
+    "frequency": 34,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "andrew_jackson",
+    "answerline": "Andrew Jackson",
+    "category": "History",
+    "frequency": 33,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "australia",
+    "answerline": "Australia",
+    "category": "History",
+    "frequency": 33,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "chicago",
+    "answerline": "Chicago",
+    "category": "History",
+    "frequency": 33,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "iran",
+    "answerline": "Iran",
+    "category": "History",
+    "frequency": 33,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "kingdom_of_spain",
+    "answerline": "Kingdom of Spain",
+    "category": "History",
+    "frequency": 33,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "scotland",
+    "answerline": "Scotland",
+    "category": "History",
+    "frequency": 33,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "sweden",
+    "answerline": "Sweden",
+    "category": "History",
+    "frequency": 33,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "venice",
+    "answerline": "Venice",
+    "category": "History",
+    "frequency": 33,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "federative_republic_of_brazil",
+    "answerline": "Federative Republic of Brazil",
+    "category": "History",
+    "frequency": 32,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "gaius_julius_caesar",
+    "answerline": "Gaius Julius Caesar",
+    "category": "History",
+    "frequency": 32,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "henry",
+    "answerline": "Henry",
+    "category": "History",
+    "frequency": 32,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "mauryan_empire",
+    "answerline": "Mauryan Empire",
+    "category": "History",
+    "frequency": 32,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "peru",
+    "answerline": "Peru",
+    "category": "History",
+    "frequency": 32,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "george_washington",
+    "answerline": "George Washington",
+    "category": "History",
+    "frequency": 31,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "gold",
+    "answerline": "gold",
+    "category": "History",
+    "frequency": 31,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "louis_xiv",
+    "answerline": "Louis XIV",
+    "category": "History",
+    "frequency": 31,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "martin_luther",
+    "answerline": "Martin Luther",
+    "category": "History",
+    "frequency": 31,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "peter_the_great",
+    "answerline": "Peter the Great",
+    "category": "History",
+    "frequency": 31,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "silver",
+    "answerline": "silver",
+    "category": "History",
+    "frequency": 31,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "spanish_civil_war",
+    "answerline": "Spanish Civil War",
+    "category": "History",
+    "frequency": 31,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "vietnam_war",
+    "answerline": "Vietnam War",
+    "category": "History",
+    "frequency": 31,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "war_of_1812",
+    "answerline": "War of 1812",
+    "category": "History",
+    "frequency": 31,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "catherine_the_great",
+    "answerline": "Catherine the Great",
+    "category": "History",
+    "frequency": 30,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "crimean_war",
+    "answerline": "Crimean War",
+    "category": "History",
+    "frequency": 30,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "cuba",
+    "answerline": "Cuba",
+    "category": "History",
+    "frequency": 30,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "philadelphia",
+    "answerline": "Philadelphia",
+    "category": "History",
+    "frequency": 30,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "song_dynasty",
+    "answerline": "Song Dynasty",
+    "category": "History",
+    "frequency": 30,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "texas",
+    "answerline": "Texas",
+    "category": "History",
+    "frequency": 30,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "battle_of_hastings",
+    "answerline": "Battle of Hastings",
+    "category": "History",
+    "frequency": 29,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "chile",
+    "answerline": "Chile",
+    "category": "History",
+    "frequency": 29,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "giuseppe_garibaldi",
+    "answerline": "Giuseppe Garibaldi",
+    "category": "History",
+    "frequency": 29,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "los_angeles",
+    "answerline": "Los Angeles",
+    "category": "History",
+    "frequency": 29,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "napoleon_bonaparte",
+    "answerline": "Napoleon Bonaparte",
+    "category": "History",
+    "frequency": 29,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "byzantine_empire",
+    "answerline": "Byzantine Empire",
+    "category": "History",
+    "frequency": 28,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "finland",
+    "answerline": "Finland",
+    "category": "History",
+    "frequency": 28,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "germany",
+    "answerline": "Germany",
+    "category": "History",
+    "frequency": 28,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "india",
+    "answerline": "India",
+    "category": "History",
+    "frequency": 28,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "mexican_american_war",
+    "answerline": "Mexican-American War",
+    "category": "History",
+    "frequency": 28,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "quebec",
+    "answerline": "Quebec",
+    "category": "History",
+    "frequency": 28,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "republic_of_south_africa",
+    "answerline": "Republic of South Africa",
+    "category": "History",
+    "frequency": 28,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "afghanistan",
+    "answerline": "Afghanistan",
+    "category": "History",
+    "frequency": 27,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "alexander_hamilton",
+    "answerline": "Alexander Hamilton",
+    "category": "History",
+    "frequency": 27,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "battle_of_gettysburg",
+    "answerline": "Battle of Gettysburg",
+    "category": "History",
+    "frequency": 27,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "florence",
+    "answerline": "Florence",
+    "category": "History",
+    "frequency": 27,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "glorious_revolution",
+    "answerline": "Glorious Revolution",
+    "category": "History",
+    "frequency": 27,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "haiti",
+    "answerline": "Haiti",
+    "category": "History",
+    "frequency": 27,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "irish_potato_famine",
+    "answerline": "Irish Potato Famine",
+    "category": "History",
+    "frequency": 27,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "jawaharlal_nehru",
+    "answerline": "Jawaharlal Nehru",
+    "category": "History",
+    "frequency": 27,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "vienna",
+    "answerline": "Vienna",
+    "category": "History",
+    "frequency": 27,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "william_jennings_bryan",
+    "answerline": "William Jennings Bryan",
+    "category": "History",
+    "frequency": 27,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "battle_of_marathon",
+    "answerline": "Battle of Marathon",
+    "category": "History",
+    "frequency": 26,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "battle_of_stalingrad",
+    "answerline": "Battle of Stalingrad",
+    "category": "History",
+    "frequency": 26,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "battle_of_waterloo",
+    "answerline": "Battle of Waterloo",
+    "category": "History",
+    "frequency": 26,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "charles_de_gaulle",
+    "answerline": "Charles de Gaulle",
+    "category": "History",
+    "frequency": 26,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "florida",
+    "answerline": "Florida",
+    "category": "History",
+    "frequency": 26,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "louisiana",
+    "answerline": "Louisiana",
+    "category": "History",
+    "frequency": 26,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "paris",
+    "answerline": "Paris",
+    "category": "History",
+    "frequency": 26,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "republic_of_the_philippines",
+    "answerline": "Republic of the Philippines",
+    "category": "History",
+    "frequency": 26,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "rome",
+    "answerline": "Rome",
+    "category": "History",
+    "frequency": 26,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "san_francisco",
+    "answerline": "San Francisco",
+    "category": "History",
+    "frequency": 26,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "south_carolina",
+    "answerline": "South Carolina",
+    "category": "History",
+    "frequency": 26,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "women_s_suffrage",
+    "answerline": "women's suffrage",
+    "category": "History",
+    "frequency": 26,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "attila_the_hun",
+    "answerline": "Attila the Hun",
+    "category": "History",
+    "frequency": 25,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "commonwealth_of_australia",
+    "answerline": "Commonwealth of Australia",
+    "category": "History",
+    "frequency": 25,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "london",
+    "answerline": "London",
+    "category": "History",
+    "frequency": 25,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "vikings",
+    "answerline": "Vikings",
+    "category": "History",
+    "frequency": 25,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "algeria",
+    "answerline": "Algeria",
+    "category": "History",
+    "frequency": 24,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "aztec_empire",
+    "answerline": "Aztec Empire",
+    "category": "History",
+    "frequency": 24,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "cotton",
+    "answerline": "cotton",
+    "category": "History",
+    "frequency": 24,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "denmark",
+    "answerline": "Denmark",
+    "category": "History",
+    "frequency": 24,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "east_germany",
+    "answerline": "East Germany",
+    "category": "History",
+    "frequency": 24,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "franklin_delano_roosevelt",
+    "answerline": "Franklin Delano Roosevelt",
+    "category": "History",
+    "frequency": 24,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "great_northern_war",
+    "answerline": "Great Northern War",
+    "category": "History",
+    "frequency": 24,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "huguenots",
+    "answerline": "Huguenots",
+    "category": "History",
+    "frequency": 24,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "hundred_years_war",
+    "answerline": "Hundred Years' War",
+    "category": "History",
+    "frequency": 24,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "james_monroe",
+    "answerline": "James Monroe",
+    "category": "History",
+    "frequency": 24,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "korea",
+    "answerline": "Korea",
+    "category": "History",
+    "frequency": 24,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "madagascar",
+    "answerline": "Madagascar",
+    "category": "History",
+    "frequency": 24,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "prohibition",
+    "answerline": "Prohibition",
+    "category": "History",
+    "frequency": 24,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "ronald_reagan",
+    "answerline": "Ronald Reagan",
+    "category": "History",
+    "frequency": 24,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "spain",
+    "answerline": "Spain",
+    "category": "History",
+    "frequency": 24,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "taiwan",
+    "answerline": "Taiwan",
+    "category": "History",
+    "frequency": 24,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "ulysses_s_grant",
+    "answerline": "Ulysses S. Grant",
+    "category": "History",
+    "frequency": 24,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "virginia",
+    "answerline": "Virginia",
+    "category": "History",
+    "frequency": 24,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "1930s",
+    "answerline": "1930s",
+    "category": "History",
+    "frequency": 23,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "abbasid_caliphate",
+    "answerline": "Abbasid Caliphate",
+    "category": "History",
+    "frequency": 23,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "first_crusade",
+    "answerline": "First Crusade",
+    "category": "History",
+    "frequency": 23,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "francisco_franco",
+    "answerline": "Francisco Franco",
+    "category": "History",
+    "frequency": 23,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "kingdom_of_sweden",
+    "answerline": "Kingdom of Sweden",
+    "category": "History",
+    "frequency": 23,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "margaret_thatcher",
+    "answerline": "Margaret Thatcher",
+    "category": "History",
+    "frequency": 23,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "republic_of_cuba",
+    "answerline": "Republic of Cuba",
+    "category": "History",
+    "frequency": 23,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "tenochtitlan",
+    "answerline": "Tenochtitlan",
+    "category": "History",
+    "frequency": 23,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "wars_of_the_roses",
+    "answerline": "Wars of the Roses",
+    "category": "History",
+    "frequency": 23,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "albania",
+    "answerline": "Albania",
+    "category": "History",
+    "frequency": 22,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "cherokee",
+    "answerline": "Cherokee",
+    "category": "History",
+    "frequency": 22,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "corinth",
+    "answerline": "Corinth",
+    "category": "History",
+    "frequency": 22,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "jamestown",
+    "answerline": "Jamestown",
+    "category": "History",
+    "frequency": 22,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "john_adams",
+    "answerline": "John Adams",
+    "category": "History",
+    "frequency": 22,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "kansas",
+    "answerline": "Kansas",
+    "category": "History",
+    "frequency": 22,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "mongols",
+    "answerline": "Mongols",
+    "category": "History",
+    "frequency": 22,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "pericles",
+    "answerline": "Pericles",
+    "category": "History",
+    "frequency": 22,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "qing_dynasty",
+    "answerline": "Qing Dynasty",
+    "category": "History",
+    "frequency": 22,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "russo_japanese_war",
+    "answerline": "Russo-Japanese War",
+    "category": "History",
+    "frequency": 22,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "salt",
+    "answerline": "salt",
+    "category": "History",
+    "frequency": 22,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "sri_lanka",
+    "answerline": "Sri Lanka",
+    "category": "History",
+    "frequency": 22,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "war_of_the_austrian_succession",
+    "answerline": "War of the Austrian Succession",
+    "category": "History",
+    "frequency": 22,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "alfred_the_great",
+    "answerline": "Alfred the Great",
+    "category": "History",
+    "frequency": 21,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "battle_of_verdun",
+    "answerline": "Battle of Verdun",
+    "category": "History",
+    "frequency": 21,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "battle_of_yorktown",
+    "answerline": "Battle of Yorktown",
+    "category": "History",
+    "frequency": 21,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "boston",
+    "answerline": "Boston",
+    "category": "History",
+    "frequency": 21,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "falklands_war",
+    "answerline": "Falklands War",
+    "category": "History",
+    "frequency": 21,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "federal_democratic_republic_of_ethiopia",
+    "answerline": "Federal Democratic Republic of Ethiopia",
+    "category": "History",
+    "frequency": 21,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "fidel_castro",
+    "answerline": "Fidel Castro",
+    "category": "History",
+    "frequency": 21,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "iceland",
+    "answerline": "Iceland",
+    "category": "History",
+    "frequency": 21,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "ivan_the_terrible",
+    "answerline": "Ivan the Terrible",
+    "category": "History",
+    "frequency": 21,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "john_brown",
+    "answerline": "John Brown",
+    "category": "History",
+    "frequency": 21,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "kingdom_of_belgium",
+    "answerline": "Kingdom of Belgium",
+    "category": "History",
+    "frequency": 21,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "lyndon_baines_johnson",
+    "answerline": "Lyndon Baines Johnson",
+    "category": "History",
+    "frequency": 21,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "tobacco",
+    "answerline": "tobacco",
+    "category": "History",
+    "frequency": 21,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "tokugawa_shogunate",
+    "answerline": "Tokugawa Shogunate",
+    "category": "History",
+    "frequency": 21,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "william_the_conqueror",
+    "answerline": "William the Conqueror",
+    "category": "History",
+    "frequency": 21,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "world_war_ii",
+    "answerline": "World War II",
+    "category": "History",
+    "frequency": 21,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "abraham_lincoln",
+    "answerline": "Abraham Lincoln",
+    "category": "History",
+    "frequency": 20,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "constantinople",
+    "answerline": "Constantinople",
+    "category": "History",
+    "frequency": 20,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "democratic_republic_of_the_congo",
+    "answerline": "Democratic Republic of the Congo",
+    "category": "History",
+    "frequency": 20,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "idi_amin_dada",
+    "answerline": "Idi Amin Dada",
+    "category": "History",
+    "frequency": 20,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "illinois",
+    "answerline": "Illinois",
+    "category": "History",
+    "frequency": 20,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "jews",
+    "answerline": "Jews",
+    "category": "History",
+    "frequency": 20,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "nelson_mandela",
+    "answerline": "Nelson Mandela",
+    "category": "History",
+    "frequency": 20,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "pirates",
+    "answerline": "pirates",
+    "category": "History",
+    "frequency": 20,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "prague_spring",
+    "answerline": "Prague Spring",
+    "category": "History",
+    "frequency": 20,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "prime_minister_of_australia",
+    "answerline": "Prime Minister of Australia",
+    "category": "History",
+    "frequency": 20,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "republic_of_chile",
+    "answerline": "Republic of Chile",
+    "category": "History",
+    "frequency": 20,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "spanish_american_war",
+    "answerline": "Spanish-American War",
+    "category": "History",
+    "frequency": 20,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "theodore_roosevelt",
+    "answerline": "Theodore Roosevelt",
+    "category": "History",
+    "frequency": 20,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "thomas_jefferson",
+    "answerline": "Thomas Jefferson",
+    "category": "History",
+    "frequency": 20,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "ukraine",
+    "answerline": "Ukraine",
+    "category": "History",
+    "frequency": 20,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "war_of_the_spanish_succession",
+    "answerline": "War of the Spanish Succession",
+    "category": "History",
+    "frequency": 20,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "boston_massacre",
+    "answerline": "Boston Massacre",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "boxer_rebellion",
+    "answerline": "Boxer Rebellion",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "bulgaria",
+    "answerline": "Bulgaria",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "christopher_columbus",
+    "answerline": "Christopher Columbus",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "cyrus_the_great",
+    "answerline": "Cyrus the Great",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "daniel_webster",
+    "answerline": "Daniel Webster",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "edward",
+    "answerline": "Edward",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "hannibal_barca",
+    "answerline": "Hannibal Barca",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "hanseatic_league",
+    "answerline": "Hanseatic League",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "harry_s_truman",
+    "answerline": "Harry S. Truman",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "indira_gandhi",
+    "answerline": "Indira Gandhi",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "jamaica",
+    "answerline": "Jamaica",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "kenya",
+    "answerline": "Kenya",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "ku_klux_klan",
+    "answerline": "Ku Klux Klan",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "oklahoma",
+    "answerline": "Oklahoma",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "peloponnesian_war",
+    "answerline": "Peloponnesian War",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "qin_dynasty",
+    "answerline": "Qin Dynasty",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "rubber",
+    "answerline": "rubber",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "saladin",
+    "answerline": "Saladin",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "second_boer_war",
+    "answerline": "Second Boer War",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "second_punic_war",
+    "answerline": "Second Punic War",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "songhai_empire",
+    "answerline": "Songhai Empire",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "thailand",
+    "answerline": "Thailand",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "thebes",
+    "answerline": "Thebes",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "william",
+    "answerline": "William",
+    "category": "History",
+    "frequency": 19,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "1990s",
+    "answerline": "1990s",
+    "category": "History",
+    "frequency": 18,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "apartheid",
+    "answerline": "Apartheid",
+    "category": "History",
+    "frequency": 18,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "battle_of_antietam",
+    "answerline": "Battle of Antietam",
+    "category": "History",
+    "frequency": 18,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "belgium",
+    "answerline": "Belgium",
+    "category": "History",
+    "frequency": 18,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "benito_mussolini",
+    "answerline": "Benito Mussolini",
+    "category": "History",
+    "frequency": 18,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "benjamin_franklin",
+    "answerline": "Benjamin Franklin",
+    "category": "History",
+    "frequency": 18,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "coffee",
+    "answerline": "coffee",
+    "category": "History",
+    "frequency": 18,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "henry_clay",
+    "answerline": "Henry Clay",
+    "category": "History",
+    "frequency": 18,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "khmer_empire",
+    "answerline": "Khmer Empire",
+    "category": "History",
+    "frequency": 18,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "khmer_rouge",
+    "answerline": "Khmer Rouge",
+    "category": "History",
+    "frequency": 18,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "lisbon",
+    "answerline": "Lisbon",
+    "category": "History",
+    "frequency": 18,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "maine",
+    "answerline": "Maine",
+    "category": "History",
+    "frequency": 18,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "marbury_v_madison",
+    "answerline": "Marbury v. Madison",
+    "category": "History",
+    "frequency": 18,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "meiji_restoration",
+    "answerline": "Meiji Restoration",
+    "category": "History",
+    "frequency": 18,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "mississippi",
+    "answerline": "Mississippi",
+    "category": "History",
+    "frequency": 18,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "new_york",
+    "answerline": "New York",
+    "category": "History",
+    "frequency": 18,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "nikita_khrushchev",
+    "answerline": "Nikita Khrushchev",
+    "category": "History",
+    "frequency": 18,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "ramses_ii",
+    "answerline": "Ramses II",
+    "category": "History",
+    "frequency": 18,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "six_day_war",
+    "answerline": "Six-Day War",
+    "category": "History",
+    "frequency": 18,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "somalia",
+    "answerline": "Somalia",
+    "category": "History",
+    "frequency": 18,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "third_crusade",
+    "answerline": "Third Crusade",
+    "category": "History",
+    "frequency": 18,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "timur_the_lame",
+    "answerline": "Timur the Lame",
+    "category": "History",
+    "frequency": 18,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "yugoslavia",
+    "answerline": "Yugoslavia",
+    "category": "History",
+    "frequency": 18,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "alexander",
+    "answerline": "Alexander",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "american_civil_war",
+    "answerline": "American Civil War",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "andrew_carnegie",
+    "answerline": "Andrew Carnegie",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "atlanta",
+    "answerline": "Atlanta",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "battle_of_saratoga",
+    "answerline": "Battle of Saratoga",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "battle_of_shiloh",
+    "answerline": "Battle of Shiloh",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "benedict_arnold",
+    "answerline": "Benedict Arnold",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "berlin_wall",
+    "answerline": "Berlin Wall",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "cambodia",
+    "answerline": "Cambodia",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "constantine_i",
+    "answerline": "Constantine I",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "cyprus",
+    "answerline": "Cyprus",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "deng_xiaoping",
+    "answerline": "Deng Xiaoping",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "easter_rising",
+    "answerline": "Easter Rising",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "francisco_franco_bahamonde",
+    "answerline": "Francisco Franco Bahamonde",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "franco_prussian_war",
+    "answerline": "Franco-Prussian War",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "gandhi",
+    "answerline": "Gandhi",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "george_iii",
+    "answerline": "George III",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "hawaii",
+    "answerline": "Hawaii",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "henry_viii",
+    "answerline": "Henry VIII",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "hittites",
+    "answerline": "Hittites",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "john_quincy_adams",
+    "answerline": "John Quincy Adams",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "josip_broz_tito",
+    "answerline": "Josip Broz Tito",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "kingdom_of_thailand",
+    "answerline": "Kingdom of Thailand",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "kublai_khan",
+    "answerline": "Kublai Khan",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "louis",
+    "answerline": "Louis",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "mustafa_kemal_ataturk",
+    "answerline": "Mustafa Kemal Ataturk",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "nicolae_ceausescu",
+    "answerline": "Nicolae Ceausescu",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "nigeria",
+    "answerline": "Nigeria",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "north_carolina",
+    "answerline": "North Carolina",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "philippines",
+    "answerline": "Philippines",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "pierre_trudeau",
+    "answerline": "Pierre Trudeau",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "queen_victoria",
+    "answerline": "Queen Victoria",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "republic_of_colombia",
+    "answerline": "Republic of Colombia",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "republic_of_india",
+    "answerline": "Republic of India",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "republic_of_peru",
+    "answerline": "Republic of Peru",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "republic_of_poland",
+    "answerline": "Republic of Poland",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "south_korea",
+    "answerline": "South Korea",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "sun_yat_sen",
+    "answerline": "Sun Yat-Sen",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "trajan",
+    "answerline": "Trajan",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "turkey",
+    "answerline": "Turkey",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "umayyad_caliphate",
+    "answerline": "Umayyad Caliphate",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "west_germany",
+    "answerline": "West Germany",
+    "category": "History",
+    "frequency": 17,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "bacon_s_rebellion",
+    "answerline": "Bacon's Rebellion",
+    "category": "History",
+    "frequency": 16,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "black_death",
+    "answerline": "Black Death",
+    "category": "History",
+    "frequency": 16,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "charles",
+    "answerline": "Charles",
+    "category": "History",
+    "frequency": 16,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "chiang_kai_shek",
+    "answerline": "Chiang Kai-shek",
+    "category": "History",
+    "frequency": 16,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "colombia",
+    "answerline": "Colombia",
+    "category": "History",
+    "frequency": 16,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "cossacks",
+    "answerline": "Cossacks",
+    "category": "History",
+    "frequency": 16,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "douglas_macarthur",
+    "answerline": "Douglas MacArthur",
+    "category": "History",
+    "frequency": 16,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "elizabeth_i",
+    "answerline": "Elizabeth I",
+    "category": "History",
+    "frequency": 16,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "greek_war_of_independence",
+    "answerline": "Greek War of Independence",
+    "category": "History",
+    "frequency": 16,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "inca_empire",
+    "answerline": "Inca empire",
+    "category": "History",
+    "frequency": 16,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "jerusalem",
+    "answerline": "Jerusalem",
+    "category": "History",
+    "frequency": 16,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "joseph_stalin",
+    "answerline": "Joseph Stalin",
+    "category": "History",
+    "frequency": 16,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "kingdom_of_hungary",
+    "answerline": "Kingdom of Hungary",
+    "category": "History",
+    "frequency": 16,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "kingdom_of_norway",
+    "answerline": "Kingdom of Norway",
+    "category": "History",
+    "frequency": 16,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "korean_war",
+    "answerline": "Korean War",
+    "category": "History",
+    "frequency": 16,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "ohio",
+    "answerline": "Ohio",
+    "category": "History",
+    "frequency": 16,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "panama_canal",
+    "answerline": "Panama Canal",
+    "category": "History",
+    "frequency": 16,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "pompey_the_great",
+    "answerline": "Pompey the Great",
+    "category": "History",
+    "frequency": 16,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "prime_minister_of_canada",
+    "answerline": "prime minister of Canada",
+    "category": "History",
+    "frequency": 16,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "republic_of_indonesia",
+    "answerline": "Republic Of Indonesia",
+    "category": "History",
+    "frequency": 16,
+    "frequency_source": "qbreader"
+  },
+  {
+    "id": "republic_of_kenya",
+    "answerline": "Republic of Kenya",
+    "category": "History",
+    "frequency": 16,
+    "frequency_source": "qbreader"
   }
 ]

@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 
-export const USER_AGENT = "GeoLens academic-map pipeline (personal project; contact via repository)";
+export const USER_AGENT = "GeoLensAcademicMap/0.2 (https://github.com/mgmgperson/geostats)";
 
 export async function loadDotEnv(path = resolve(".env")) {
   if (!existsSync(path)) return;
@@ -54,16 +54,36 @@ export function createRateLimiter(minIntervalMs = 0) {
   };
 }
 
+function parseRetryAfterMs(headerValue, fallbackMs) {
+  if (!headerValue) return fallbackMs;
+  const seconds = Number(headerValue);
+  if (Number.isFinite(seconds) && seconds > 0) return seconds * 1000;
+  const dateMs = Date.parse(headerValue);
+  if (Number.isFinite(dateMs)) return Math.max(dateMs - Date.now(), fallbackMs);
+  return fallbackMs;
+}
+
 export async function fetchJson(url, options = {}) {
-  const { rateLimiter, allowNotFound = false } = options;
-  if (rateLimiter) await rateLimiter();
-  const res = await fetch(url, {
-    headers: {
-      "Accept": "application/json",
-      "User-Agent": USER_AGENT,
-    },
-  });
-  if (allowNotFound && res.status === 404) return null;
-  if (!res.ok) throw new Error(`${url} failed: ${res.status}`);
-  return res.json();
+  const { rateLimiter, allowNotFound = false, maxRetries = 4 } = options;
+
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    if (rateLimiter) await rateLimiter();
+    const res = await fetch(url, {
+      headers: {
+        "Accept": "application/json",
+        "User-Agent": USER_AGENT,
+      },
+    });
+    if (allowNotFound && res.status === 404) return null;
+
+    if ((res.status === 429 || res.status === 502 || res.status === 503 || res.status === 504) && attempt < maxRetries) {
+      const backoffMs = parseRetryAfterMs(res.headers.get("retry-after"), 2000 * (2 ** attempt));
+      console.warn(`HTTP ${res.status} for ${url}; retrying in ${Math.round(backoffMs / 1000)}s (attempt ${attempt + 1}/${maxRetries})`);
+      await new Promise((r) => setTimeout(r, backoffMs));
+      continue;
+    }
+
+    if (!res.ok) throw new Error(`${url} failed: ${res.status}`);
+    return res.json();
+  }
 }

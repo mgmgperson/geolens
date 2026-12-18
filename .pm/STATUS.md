@@ -5,21 +5,20 @@ Last updated: 2026-12-18
 ## Built & Working
 
 - **Extension core:** GeoLens Chrome MV3 extension (`v0.2.0`) works for classic GeoGuessr stats tracking (world map choropleth + games tab).
-- **Academic map pipeline (`tools/academic-map/src/`):** Modular dependency-free Node ESM pipeline split into `io.mjs` (cache/rate-limiter/fetch), `core.mjs` (answerline cleaning, summarization, scoring, exports), `qbreader.mjs` (`GET /api/frequency-list` ingestion + deduplication), `wikidata.mjs` (Wikidata resolution + entity-kind filtering for people & broad polities + Wikipedia REST summary blurbs), `streetview.mjs` (concentric official Street View Metadata probing), and `build.mjs` (CLI orchestrator). Emits:
+- **Academic map pipeline (`tools/academic-map/src/`):** Modular dependency-free Node ESM pipeline split into `io.mjs` (cache/rate-limiter/fetch with `429` backoff), `core.mjs` (answerline cleaning, decimal-safe sentence summarization, scoring, `warnings[]` guardrails, exports), `qbreader.mjs` (`GET /api/frequency-list` ingestion + `GET /api/query` pyramidal tossup clues), `wikidata.mjs` (Wikipedia-first canonical resolution via `pageprops=wikibase_item`, entity-kind filtering for people & broad polities/wars, restricted `P276`/`P706` fallback, Wikipedia REST 1-sentence summaries), `streetview.mjs` (concentric official Street View Metadata probing with `> 500 m` origin-drift cache invalidation), and `build.mjs` (CLI orchestrator). Emits:
   - `tools/academic-map/generated/candidates.json` (rich metadata, gitignored)
   - `tools/academic-map/generated/geoguessr-locations.json` (GeoGuessr import JSON, gitignored)
   - `tools/academic-map/generated/trivia-index.min.json` (compact extension index, auto-synced to `src/assets/academic-map/trivia-index.min.json`)
-  - `tools/academic-map/generated/unresolved.json` (grouped report of `no_wikidata_match`, `no_wikipedia_link`, `skipped_person`, `skipped_broad_polity`, `no_coordinates`, `no_streetview`)
-- **Current 5-topic MVP seed (`tools/academic-map/input/topics.csv`):**
-  - `haymarket_affair` (12 m, `exact`, hand-written blurb)
-  - `council_of_nicaea` (7 m, `exact`, hand-written blurb)
-  - `peace_of_westphalia` (91 m, `exact`, Wikidata description)
-  - `battle_of_hastings` (150 m, `nearby`, Wikidata description)
-  - `seneca_falls_convention` (162 m, `nearby`, Wikidata description)
-- **Checks:** `npm test` (12/12 passing across `core.test.mjs`, `qbreader.test.mjs`, and `triviaMatcher.test.mjs`), `npm run typecheck` (`tsc --noEmit`, exit 0), and `npm run build` (using Node 24) all pass. Smoke-tested `npm run academic:qbreader -- --category History --limit 25` live against `qbreader.org/api/frequency-list`.
-- **Trivia asset sync:** `tools/academic-map/src/build.mjs` automatically syncs `trivia-index.min.json` to `src/assets/academic-map/trivia-index.min.json` when writing to the default `--out` folder (overridable via `--sync-asset` / `--no-sync-asset`). All three copies (`generated/`, `src/assets/`, and `build/assets/`) are byte-for-byte identical with the official-only 5-topic index.
-- **Network-based classic game detection (verified live):** `src/extension/pageHook.ts` (MV3 `MAIN`-world content script at `document_start`) wraps `window.fetch` for `/api/v3/games` and `/api/v3/games/<token>`, forwarding cloned JSON payloads to `src/capture/gameNetworkDetector.ts` → `src/extension/content.ts`. Live playtest confirmed both classic game saving and `RoundTriviaPanel` work end-to-end. Legacy DOM detectors (`finishDetector.ts`, `startDetector.ts`) have been removed.
-- **Post-round trivia panel (`RoundTriviaPanel.tsx`):** Displays title, answerline, blurb, `category` / `subcategory` pills only (removed approximation/match-distance pills), and source link.
+  - `tools/academic-map/generated/unresolved.json` (grouped report of `no_wikidata_match`, `no_wikipedia_link`, `skipped_person`, `skipped_broad_polity`, `no_coordinates`, `no_streetview`, and `flagged_playable`)
+- **Current 300-topic QBReader History build (`tools/academic-map/input/qbreader-history.json`):**
+  - `43 playable` (official Street View only), `133 skipped_broad_polity`, `76 skipped_person`, `38 no_coordinates`, `10 no_streetview`, `0 no_wikidata_match`, `0 no_wikipedia_link`, `7 flagged_playable`.
+  - Playtested live in Chrome with Hybrid Mode; user satisfied with gameplay and clue flow.
+- **Checks:** `npm test` (15/15 passing across `core.test.mjs`, `qbreader.test.mjs`, and `triviaMatcher.test.mjs`), `npm run typecheck` (`tsc --noEmit`, exit 0), and `npm run build` (using Node 24) all pass.
+- **Trivia asset sync:** `tools/academic-map/src/build.mjs` automatically syncs `trivia-index.min.json` to `src/assets/academic-map/trivia-index.min.json` when writing to the default `--out` folder (overridable via `--sync-asset` / `--no-sync-asset`).
+- **Network-based classic game & SPA detection (verified live):** `src/extension/pageHook.ts` (MV3 `MAIN`-world content script at `document_start`) wraps `window.fetch` for `/api/v3/games` and `/api/v3/games/<token>` and intercepts `history.pushState`/`replaceState`/`popstate` for SPA `url-change` events, forwarding to `src/capture/gameNetworkDetector.ts` and `src/capture/tokenDetector.ts` → `src/extension/content.ts` (with SSR initial-state sync for Round 1). Legacy DOM detectors (`finishDetector.ts`, `startDetector.ts`) have been removed.
+- **Post-round & Hybrid in-round trivia panel (`RoundTriviaPanel.tsx`):**
+  - **Active round (Hybrid Mode):** Starts collapsed as a spoiler-free `"Round N · Quizbowl Clue 1/K"` bar; expanding reveals progressive pyramidal clues from QBReader one by one (`Next Clue`) with title/answerline/blurb hidden.
+  - **Post-guess reveal:** Auto-expands to show title, answerline, 1-sentence Wikipedia blurb, `category`/`subcategory` pills, optional `"Show Quizbowl Clues"` toggle, and Wikipedia source link. Scrollable body isolates wheel events from Street View and auto-closes when leaving `/game/<token>`.
 
 ## Known Bugs & Risks
 
@@ -28,13 +27,9 @@ Last updated: 2026-12-18
 ## Current Limitations
 
 - **Classic games only:** The `MAIN`-world fetch hook currently matches `/api/v3/games` and `/api/v3/games/<token>` only. Duels / Battle Royale / Party / (unverified: Challenges) are not supported yet; rework deferred (see [ROADMAP.md](ROADMAP.md) P5).
-- **Placeholder quizbowl signal:** `topics.csv` has 5 topics with hand-typed placeholder `frequency` values (`100`, `95`, or blank); no real QBReader ingestion or answerline normalization beyond trimming whitespace/quotes exists yet.
-- **Minimal blurbs & camera heading:** 3 of 5 topics rely on terse Wikidata descriptions (e.g., `"battle which occurred on 14 October 1066"`); `heading` defaults to `0` rather than facing the landmark.
-- **No filtering / review workflow:** No negative filters or manual approval CSV yet.
+- **Dataset scale:** Top 300 QBReader History answerlines yield 43 official-coverage playable locations because ~70% (`209/300`) are people (`76`) or broad polities/wars (`133`). Scaling to 100–200+ locations needs a larger QBReader pull (800–1,000), people mapping (`P19`/`P119`/`P20`/`P937`), and/or Phase B clue-anchored locationizing.
+- **Camera heading & review workflow:** `heading` still defaults to `0` (north) rather than computing the compass bearing from `(drop_lat, drop_lng)` to `(true_lat, true_lng)`; no `overrides.json` yet for manually pinning/excluding `flagged_playable` items.
 
-## Uncommitted Work (All Academic Map Changes)
+## Uncommitted Work
 
-Everything for the academic-map feature is currently uncommitted in the working tree:
-- **Modified:** `.gitignore`, `README.md`, `manifest.json`, `package.json`, `vite.config.ts`, `src/extension/content.ts`, `src/extension/ui/GeoLensOverlay.tsx`, `src/extension/ui/styles/index.ts`
-- **Added:** `src/academic/`, `src/assets/academic-map/`, `src/capture/currentRoundResult.ts`, `src/extension/trivia/`, `src/extension/ui/trivia/`, `tools/`
-- **Untracked:** `ideation.txt` (ignored via `*.txt`)
+Recent commits: `97d667d` (`feat: added historical pipelines`), `2acd6ce` (`feat: added qbreader`), `8e61752` (`chore: deleted jsons`, untracked `tools/academic-map/generated/`). Currently uncommitted: Hybrid Mode UI (`RoundTriviaPanel.tsx`), scroll fix, SPA auto-close (`pageHook.ts` + `tokenDetector.ts`), QBReader pyramidal clues, Wikipedia-first canonical resolution, decimal-safe 1-sentence summaries, `flagged_playable` guardrails, and `.pm/` updates.

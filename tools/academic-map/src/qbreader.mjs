@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { cleanQuizbowlAnswerline, normalizeAnswerline, slugify } from "./core.mjs";
+import { cleanQuizbowlAnswerline, normalizeAnswerline, slugify, splitTossupIntoClues } from "./core.mjs";
 import { cachedJson, createRateLimiter, fetchJson, writeJson } from "./io.mjs";
 
 const QBREADER_FREQUENCY_API = "https://www.qbreader.org/api/frequency-list";
+const QBREADER_QUERY_API = "https://www.qbreader.org/api/query";
 const DEFAULT_CACHE_DIR = "tools/academic-map/cache";
 const DEFAULT_INPUT_DIR = "tools/academic-map/input";
 
@@ -91,6 +92,71 @@ export async function fetchQbreaderFrequencyList(options, cacheDir = DEFAULT_CAC
     rawCount: list.length,
     topics: normalizeQbreaderRows(list, options),
   };
+}
+
+export function buildQbreaderQueryUrl(topic, maxReturnLength = 5) {
+  const params = new URLSearchParams({
+    queryString: topic.answerline,
+    searchType: "answer",
+    questionType: "tossup",
+    maxReturnLength: String(maxReturnLength),
+  });
+  if (topic.category) params.set("categories", topic.category);
+  return `${QBREADER_QUERY_API}?${params}`;
+}
+
+/**
+ * Picks the cleanest pyramidal tossup from QBReader /api/query results and splits it into clues.
+ */
+export function selectBestTossupClues(queryResponse, topic) {
+  const tossups = queryResponse?.tossups?.questionArray ?? [];
+  if (!Array.isArray(tossups) || tossups.length === 0) return null;
+
+  const targetSlug = slugify(topic.answerline);
+  let best = null;
+
+  for (const tossup of tossups) {
+    const rawText = tossup?.question_sanitized || tossup?.question || "";
+    const clues = splitTossupIntoClues(rawText);
+    if (clues.length < 2) continue;
+
+    const ansSlug = slugify(cleanQuizbowlAnswerline(tossup?.answer_sanitized || tossup?.answer || ""));
+    const answerMatched = Boolean(
+      ansSlug && targetSlug && (ansSlug === targetSlug || ansSlug.includes(targetSlug) || targetSlug.includes(ansSlug))
+    );
+    let score = 0;
+    if (ansSlug === targetSlug) score += 10;
+    else if (answerMatched) score += 4;
+    if (clues.length >= 3 && clues.length <= 6) score += 3;
+    const year = Number(tossup?.set?.year);
+    if (Number.isFinite(year)) score += Math.min((year - 2000) * 0.1, 3);
+
+    if (!best || score > best.score) {
+      best = {
+        score,
+        clues,
+        answerMatched,
+        setName: tossup?.set?.name || undefined,
+      };
+    }
+  }
+
+  return best
+    ? {
+        clues: best.clues,
+        clues_source: best.setName ? `qbreader:${best.setName}` : "qbreader",
+        clue_answer_matched: best.answerMatched,
+      }
+    : null;
+}
+
+export async function fetchQbreaderCluesForTopic(topic, cacheDir = DEFAULT_CACHE_DIR, rateLimiter) {
+  const cachePath = join(resolve(cacheDir), "qbreader", "clues", `${topic.id}.json`);
+  const url = buildQbreaderQueryUrl(topic);
+  const response = await cachedJson(cachePath, () =>
+    fetchJson(url, { rateLimiter, allowNotFound: true }).then((res) => res ?? { missing: true })
+  );
+  return selectBestTossupClues(response, topic) ?? {};
 }
 
 function parseArgs(argv) {

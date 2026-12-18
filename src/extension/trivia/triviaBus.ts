@@ -1,8 +1,11 @@
 import type { TriviaItem, TriviaMatchMethod } from "../../academic/triviaTypes";
 
+export type RoundTriviaPhase = "active" | "result";
+
 export interface RoundTriviaState {
   item: TriviaItem;
   roundIndex: number;
+  phase: RoundTriviaPhase;
   method: TriviaMatchMethod;
   distanceMeters?: number;
 }
