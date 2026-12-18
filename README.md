@@ -30,3 +30,13 @@ The code derivation (`ISO_A2 → ISO_A2_EH → ADM0_A3`) avoids POSTAL collision
 - Games page: browse and review past games
 - More statistical breakdowns (round breakdown views, specific guesses, etc.)
 - Support for other game modes
+
+## Academic map trivia MVP
+GeoLens also has an early academic/quizbowl map pipeline under `tools/academic-map/`. It turns QBReader-style answerline input into a GeoGuessr import file plus a compact `trivia-index.min.json` asset for the extension result popup.
+
+```bash
+npm run academic:build -- --input tools/academic-map/input/topics.csv
+npm run academic:test
+```
+
+The extension loads `src/assets/academic-map/trivia-index.min.json` at runtime. Pipeline caches and richer candidate metadata stay outside the Chrome extension bundle.

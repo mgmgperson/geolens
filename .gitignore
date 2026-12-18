@@ -12,3 +12,4 @@ build
 *.shx
 *.cpg
 *.html
+tools/academic-map/cache

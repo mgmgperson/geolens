@@ -4,7 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "npm run academic:test",
+    "typecheck": "tsc --noEmit",
+    "academic:build": "node tools/academic-map/src/build.mjs",
+    "academic:test": "node --test tools/academic-map/test/*.test.mjs",
     "build": "vite build",
     "dev": "vite build --watch"
   },

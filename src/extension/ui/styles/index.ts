@@ -359,4 +359,109 @@ export const ui = {
     flexDirection: "column" as const,
     gap: 3,
   } satisfies CSSProperties,
+
+  // Round trivia popup
+  triviaPanel: (collapsed: boolean): CSSProperties => ({
+    position: "fixed",
+    right: 18,
+    top: 96,
+    zIndex: z,
+    width: collapsed ? 260 : "min(360px, calc(100vw - 36px))",
+    maxHeight: "min(430px, calc(100vh - 128px))",
+    borderRadius: 14,
+    background: "rgba(18,18,22,0.96)",
+    border: "1px solid rgba(255,255,255,0.14)",
+    boxShadow: "0 18px 50px rgba(0,0,0,0.45)",
+    color: "white",
+    overflow: "hidden",
+    boxSizing: "border-box",
+  }),
+
+  triviaHeader: {
+    display: "flex",
+    justifyContent: "space-between",
+    gap: 10,
+    padding: "12px 12px 10px",
+    borderBottom: "1px solid rgba(255,255,255,0.09)",
+  } satisfies CSSProperties,
+
+  triviaEyebrow: {
+    color: "rgba(255,255,255,0.58)",
+    fontSize: 11,
+    fontWeight: 800,
+    textTransform: "uppercase" as const,
+    letterSpacing: 0,
+  } satisfies CSSProperties,
+
+  triviaTitle: {
+    marginTop: 4,
+    color: "white",
+    fontSize: 16,
+    fontWeight: 800,
+    lineHeight: 1.2,
+  } satisfies CSSProperties,
+
+  triviaIconBtn: {
+    width: 26,
+    height: 26,
+    borderRadius: 8,
+    border: "1px solid rgba(255,255,255,0.14)",
+    background: "rgba(255,255,255,0.07)",
+    color: "white",
+    cursor: "pointer",
+    fontSize: 14,
+    fontWeight: 800,
+    lineHeight: 1,
+  } satisfies CSSProperties,
+
+  triviaBody: {
+    padding: 12,
+    overflow: "auto",
+  } satisfies CSSProperties,
+
+  triviaAnswer: {
+    display: "inline-flex",
+    maxWidth: "100%",
+    padding: "5px 8px",
+    borderRadius: 8,
+    background: "rgba(80,160,255,0.14)",
+    border: "1px solid rgba(80,160,255,0.28)",
+    color: "rgba(222,238,255,0.98)",
+    fontSize: 12,
+    fontWeight: 800,
+    boxSizing: "border-box",
+  } satisfies CSSProperties,
+
+  triviaBlurb: {
+    margin: "10px 0 0",
+    color: "rgba(255,255,255,0.84)",
+    fontSize: 13,
+    lineHeight: 1.45,
+  } satisfies CSSProperties,
+
+  triviaMetaRow: {
+    display: "flex",
+    flexWrap: "wrap" as const,
+    gap: 6,
+    marginTop: 12,
+  } satisfies CSSProperties,
+
+  triviaPill: {
+    padding: "4px 7px",
+    borderRadius: 999,
+    background: "rgba(255,255,255,0.07)",
+    border: "1px solid rgba(255,255,255,0.10)",
+    color: "rgba(255,255,255,0.7)",
+    fontSize: 11,
+    fontWeight: 700,
+  } satisfies CSSProperties,
+
+  triviaSource: {
+    display: "inline-flex",
+    marginTop: 12,
+    color: "rgba(130,190,255,0.95)",
+    fontSize: 12,
+    fontWeight: 800,
+    textDecoration: "none",
+  } satisfies CSSProperties,
 };

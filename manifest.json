@@ -7,13 +7,23 @@
   "content_scripts": [
     {
       "matches": ["https://www.geoguessr.com/*"],
+      "js": ["build/pageHook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://www.geoguessr.com/*"],
       "js": ["build/content.js"],
       "run_at": "document_start"
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": ["build/assets/admin0_countries_simplified.geojson", "build/assets/geolens.png"],
+      "resources": [
+        "build/assets/admin0_countries_simplified.geojson",
+        "build/assets/academic-map/trivia-index.min.json",
+        "build/assets/geolens.png"
+      ],
       "matches": ["https://www.geoguessr.com/*"]
     }
   ],

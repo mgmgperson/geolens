@@ -11,14 +11,20 @@ import { log } from "../core/logger";
  * @param countryIndex The CountryIndex instance used to map lat/lng coordinates to country codes during normalization. This should be initialized before calling this function.
  * @returns An object indicating whether the import was successful and, if not, the reason for failure (e.g., already imported, game not finished).
  */
-export async function importFinishedClassicGame(token: string, countryIndex: CountryIndex) {
+export async function importFinishedClassicGame(
+    token: string,
+    countryIndex: CountryIndex,
+    prefetchedRaw?: any
+) {
     if (await gameRepo.hasGame(token)) {
         log.info("Import skipped (already imported):", token);
         return { imported: false as const, reason: "already-imported" as const };
     }
 
-    log.info("Fetching game:", token);
-    const raw = await fetchClassicGame(token);
+    const raw = prefetchedRaw ?? await (async () => {
+        log.info("Fetching game:", token);
+        return fetchClassicGame(token);
+    })();
 
     log.debug("Fetched game state:", raw?.state, "mode:", raw?.mode, "roundCount:", raw?.roundCount);
 

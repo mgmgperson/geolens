@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import { resolve } from "path";
-import { mkdirSync, copyFileSync, rmSync } from "fs";
+import { mkdirSync, copyFileSync, existsSync, rmSync } from "fs";
 
 function copyAssetsPlugin() {
   return {
@@ -21,6 +21,16 @@ function copyAssetsPlugin() {
         resolve(__dirname, "src/assets/geolens.png"),
         resolve(outAssetsDir, "geolens.png")
       );
+
+      const academicMapDir = resolve(outAssetsDir, "academic-map");
+      const triviaIndexSrc = resolve(__dirname, "src/assets/academic-map/trivia-index.min.json");
+      if (existsSync(triviaIndexSrc)) {
+        mkdirSync(academicMapDir, { recursive: true });
+        copyFileSync(
+          triviaIndexSrc,
+          resolve(academicMapDir, "trivia-index.min.json")
+        );
+      }
     }
   };
 }
@@ -31,7 +41,8 @@ export default defineConfig({
     emptyOutDir: false,
     rollupOptions: {
       input: {
-        content: resolve(__dirname, "src/extension/content.ts")
+        content: resolve(__dirname, "src/extension/content.ts"),
+        pageHook: resolve(__dirname, "src/extension/pageHook.ts")
       },
       output: {
         entryFileNames: "[name].js"

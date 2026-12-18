@@ -5,6 +5,7 @@ import { GeoLensModal } from "./GeoLensModal";
 import { GamesTab } from "./games/GamesTab";
 import { Tabs } from "./tabs/Tabs";
 import { WorldMapTab, type WorldMapRecalcControls } from "./worldmap/WorldMapTab";
+import { RoundTriviaPanel } from "./trivia/RoundTriviaPanel";
 import { log } from "../../core/logger";
 import { ui } from "./styles";
 
@@ -31,6 +32,7 @@ export function GeoLensOverlay() {
   return (
     <>
       <GeoLensButton onClick={() => setOpen(true)} />
+      <RoundTriviaPanel />
 
       <Tabs defaultValue="worldmap">
         <GeoLensModal
