@@ -3,7 +3,7 @@ import { distanceMeters } from "./core.mjs";
 import { fetchJson, readJsonIfExists, writeJson } from "./io.mjs";
 
 const STREETVIEW_METADATA = "https://maps.googleapis.com/maps/api/streetview/metadata";
-const STREETVIEW_SEARCH_RADII_M = [0, 75, 150, 300, 600, 1000, 1500, 2500];
+const STREETVIEW_SEARCH_RADII_M = [0, 75, 150, 300, 600, 1000, 1500, 2500, 5000];
 const STREETVIEW_SEARCH_BEARINGS = [0, 45, 90, 135, 180, 225, 270, 315];
 
 function toRad(degrees) {
@@ -16,6 +16,36 @@ function toDeg(radians) {
 
 export function isOfficialStreetViewMetadata(response) {
   return typeof response?.copyright === "string" && response.copyright.includes("Google");
+}
+
+/**
+ * Selects the nearest valid photosphere (or any valid pano) from recorded concentric probe results.
+ * Allows `--prefer-official` to fall back to photospheres with zero extra API calls.
+ */
+export function selectBestPhotosphereFromProbes(probes, origin) {
+  if (!Array.isArray(probes) || !origin) return null;
+  const byPano = new Map();
+
+  for (const probe of probes) {
+    if (probe?.status !== "OK" || !probe?.pano_id || !probe?.location) continue;
+    const dist = Math.round(distanceMeters(origin, probe.location));
+    const existing = byPano.get(probe.pano_id);
+    if (!existing || dist < existing.distance_m) {
+      byPano.set(probe.pano_id, {
+        status: "OK",
+        pano_id: probe.pano_id,
+        location: probe.location,
+        date: probe.date,
+        copyright: probe.copyright,
+        official: Boolean(probe.official),
+        query_radius_m: probe.query?.radius,
+        query_bearing: probe.query?.bearing,
+        distance_m: dist,
+      });
+    }
+  }
+
+  return [...byPano.values()].sort((a, b) => a.distance_m - b.distance_m)[0] ?? null;
 }
 
 export function destinationPoint(origin, distanceM, bearingDeg) {
@@ -90,8 +120,18 @@ export async function resolveStreetView(enrichment, topic, cacheDir, options = {
   const key = process.env.GOOGLE_STREET_VIEW_API_KEY;
   if (!key) return {};
 
-  const officialOnly = options.officialOnly || process.env.ACADEMIC_MAP_OFFICIAL_ONLY === "1";
-  const cachePath = join(cacheDir, "streetview", `${topic.id}${officialOnly ? ".official" : ""}.json`);
+  const preferOfficial = Boolean(options.preferOfficial);
+  const officialOnly = !preferOfficial && (options.officialOnly || process.env.ACADEMIC_MAP_OFFICIAL_ONLY === "1");
+  const coverageMode = preferOfficial ? "prefer_official" : officialOnly ? "official_only" : "any";
+  // Both official_only and prefer_official share the `.official.json` cache (which records all probes)
+  const useOfficialCache = officialOnly || preferOfficial;
+  // Share Street View cache across topics/tossups that resolve to the same Wikidata site QID
+  const cacheKey = enrichment.coordinate_source_qid
+    ? enrichment.coordinate_source_qid
+    : topic.qb_id
+      ? (enrichment.wikidata_qid || topic.id)
+      : topic.id;
+  const cachePath = join(cacheDir, "streetview", `${cacheKey}${useOfficialCache ? ".official" : ""}.json`);
   const origin = { lat: enrichment.true_lat, lng: enrichment.true_lng };
 
   const json = await cachedStreetViewJson(cachePath, origin, async () => {
@@ -112,7 +152,7 @@ export async function resolveStreetView(enrichment, topic, cacheDir, options = {
         });
 
         if (response.status !== "OK" || !response.pano_id || !response.location) continue;
-        if (officialOnly && !isOfficialStreetViewMetadata(response)) continue;
+        if (useOfficialCache && !isOfficialStreetViewMetadata(response)) continue;
         acceptedInRing = true;
         const candidate = {
           status: response.status,
@@ -138,7 +178,7 @@ export async function resolveStreetView(enrichment, topic, cacheDir, options = {
     if (!best) {
       return {
         status: "ZERO_RESULTS",
-        official_only: officialOnly,
+        official_only: useOfficialCache,
         search_radius_m: Math.max(...STREETVIEW_SEARCH_RADII_M),
         probes,
       };
@@ -146,22 +186,36 @@ export async function resolveStreetView(enrichment, topic, cacheDir, options = {
 
     return {
       ...best,
-      official_only: officialOnly,
+      official_only: useOfficialCache,
       search_radius_m: Math.max(...STREETVIEW_SEARCH_RADII_M),
       probes,
     };
   });
 
-  if (json.status !== "OK") return {};
+  const resolved =
+    json.status === "OK"
+      ? json
+      : preferOfficial
+        ? selectBestPhotosphereFromProbes(json.probes, origin)
+        : null;
+
+  if (!resolved) {
+    return {
+      streetview_official_only: officialOnly,
+      streetview_coverage_mode: coverageMode,
+    };
+  }
+
   return {
-    drop_lat: json.location?.lat,
-    drop_lng: json.location?.lng,
-    panoId: json.pano_id,
-    pano_date: json.date,
-    pano_copyright: json.copyright,
-    pano_official: json.official,
+    drop_lat: resolved.location?.lat,
+    drop_lng: resolved.location?.lng,
+    panoId: resolved.pano_id,
+    pano_date: resolved.date,
+    pano_copyright: resolved.copyright,
+    pano_official: resolved.official,
     streetview_official_only: officialOnly,
-    streetview_query_radius_m: json.query_radius_m,
+    streetview_coverage_mode: coverageMode,
+    streetview_query_radius_m: resolved.query_radius_m,
     streetview_search_radius_m: json.search_radius_m,
   };
 }

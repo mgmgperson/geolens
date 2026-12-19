@@ -1,0 +1,18 @@
+{
+  "american_civil_war": {
+    "exclude": true,
+    "location_note": "Broad multi-theater war — deferred to Phase B clue-anchored drops"
+  },
+  "spanish_civil_war": {
+    "exclude": true,
+    "location_note": "Broad multi-theater war — deferred to Phase B clue-anchored drops"
+  },
+  "first_crusade": {
+    "exclude": true,
+    "location_note": "Broad multi-theater campaign — deferred to Phase B clue-anchored drops"
+  },
+  "glorious_revolution": {
+    "exclude": true,
+    "location_note": "Broad political revolution — deferred to Phase B clue-anchored drops"
+  }
+}

@@ -42,7 +42,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         content: resolve(__dirname, "src/extension/content.ts"),
-        pageHook: resolve(__dirname, "src/extension/pageHook.ts")
+        pageHook: resolve(__dirname, "src/extension/pageHook.ts"),
+        background: resolve(__dirname, "src/extension/background.ts")
       },
       output: {
         entryFileNames: "[name].js"

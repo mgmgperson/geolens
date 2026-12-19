@@ -1,20 +1,22 @@
-import type { TriviaIndex } from "../../academic/triviaTypes";
+import type { AnyTriviaIndex } from "../../academic/triviaTypes";
 import { log } from "../../core/logger";
 
-let triviaIndexPromise: Promise<TriviaIndex> | null = null;
+let triviaIndexPromise: Promise<AnyTriviaIndex> | null = null;
 
-const EMPTY_TRIVIA_INDEX: TriviaIndex = {
+const EMPTY_TRIVIA_INDEX: AnyTriviaIndex = {
   version: 1,
   byPanoId: {},
   items: {},
 };
 
-function isTriviaIndex(value: unknown): value is TriviaIndex {
-  const v = value as TriviaIndex;
-  return !!v && typeof v.version === "number" && !!v.byPanoId && !!v.items;
+function isTriviaIndex(value: unknown): value is AnyTriviaIndex {
+  const v = value as Partial<AnyTriviaIndex> | null;
+  if (!v || typeof v.version !== "number" || !v.byPanoId) return false;
+  if (v.version === 2) return !!v.places && !!v.tossupsByPlace;
+  return v.version === 1 && !!v.items;
 }
 
-export function loadTriviaIndex(): Promise<TriviaIndex> {
+export function loadTriviaIndex(): Promise<AnyTriviaIndex> {
   if (!triviaIndexPromise) {
     triviaIndexPromise = (async () => {
       try {
@@ -29,7 +31,13 @@ export function loadTriviaIndex(): Promise<TriviaIndex> {
           log.warn("Trivia index has unexpected shape");
           return EMPTY_TRIVIA_INDEX;
         }
-        log.info("Trivia index loaded:", Object.keys(json.items).length, "items");
+        if (json.version === 2) {
+          const placeCount = Object.keys(json.places).length;
+          const tossupCount = Object.values(json.tossupsByPlace).reduce((sum, list) => sum + list.length, 0);
+          log.info(`Trivia index v2 loaded: ${placeCount} places, ${tossupCount} tossups`);
+        } else {
+          log.info("Trivia index loaded:", Object.keys(json.items).length, "items");
+        }
         return json;
       } catch (e) {
         log.warn("Failed to load trivia index:", e);

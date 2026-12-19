@@ -28,7 +28,15 @@ export function GeoLensModal(props: {
       aria-modal="true"
       role="dialog"
     >
-      <div onMouseDown={(e) => e.stopPropagation()} style={ui.modal}>
+      <div
+        onMouseDown={(e) => e.stopPropagation()}
+        onKeyDown={(e) => {
+          if (e.key !== "Escape") e.stopPropagation();
+        }}
+        onKeyUp={(e) => e.stopPropagation()}
+        onKeyPress={(e) => e.stopPropagation()}
+        style={ui.modal}
+      >
         <div style={ui.modalHeader}>
           <div style={ui.modalTitle}>{props.title ?? "GeoLens"}</div>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>

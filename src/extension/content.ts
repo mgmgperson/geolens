@@ -8,8 +8,15 @@ import { log, setLogLevel } from "../core/logger";
 import { mountGeoLensUI } from "./mountUi";
 import { countryIndex } from "../country/countryIndexInstance";
 import { matchTriviaForRound } from "../academic/triviaMatcher";
+import type { TriviaMatch } from "../academic/triviaTypes";
 import { emitRoundTrivia } from "./trivia/triviaBus";
 import { loadTriviaIndex } from "./trivia/triviaIndexLoader";
+import {
+  fetchTossupCluesById,
+  getSavedDifficultyTier,
+  getSeenQbIds,
+  markQbIdSeen,
+} from "./trivia/qbTossupClient";
 
 (async function main() {
     // "debug" | "info" | "warn" | "error" | "silent"
@@ -19,7 +26,46 @@ import { loadTriviaIndex } from "./trivia/triviaIndexLoader";
 
     let currentToken: string | null = getClassicGameTokenFromUrl();
     let lastNetworkToken: string | null = null;
+    // Keep chosen tossup stable between active round and post-guess reveal for a given (token, roundIndex)
+    const roundMatchCache = new Map<string, TriviaMatch>();
     log.debug("Initial token:", currentToken);
+
+    async function resolveRoundTrivia(
+        token: string,
+        roundIndex: number,
+        location: { lat: number; lng: number; panoId?: string | null },
+        markSeen: boolean
+    ): Promise<TriviaMatch | null> {
+        const cacheKey = `${token}:${roundIndex}`;
+        let match = roundMatchCache.get(cacheKey) ?? null;
+
+        if (!match) {
+            const triviaIndex = await loadTriviaIndex();
+            match = matchTriviaForRound(triviaIndex, location, {
+                difficultyTier: getSavedDifficultyTier(),
+                seenQbIds: getSeenQbIds(),
+            });
+            if (match) {
+                roundMatchCache.set(cacheKey, match);
+            }
+        }
+
+        if (!match) return null;
+
+        if (match.item.qbId && (!match.item.clues || match.item.clues.length === 0)) {
+            const clues = await fetchTossupCluesById(match.item.qbId);
+            if (clues.length > 0) {
+                match = { ...match, item: { ...match.item, clues } };
+                roundMatchCache.set(cacheKey, match);
+            }
+        }
+
+        if (markSeen && match.item.qbId) {
+            markQbIdSeen(match.item.qbId);
+        }
+
+        return match;
+    }
 
     const readyPromise = (async () => {
         await ensureDbInitialized();
@@ -45,14 +91,18 @@ import { loadTriviaIndex } from "./trivia/triviaIndexLoader";
 
         if (!isRoundResultState(raw)) {
             try {
-                const triviaIndex = await loadTriviaIndex();
                 const activeRound = getActiveRoundLocation(token, raw);
                 const triviaMatch = activeRound
-                    ? matchTriviaForRound(triviaIndex, {
-                        lat: activeRound.actual.lat,
-                        lng: activeRound.actual.lng,
-                        panoId: activeRound.panoId,
-                    })
+                    ? await resolveRoundTrivia(
+                        token,
+                        activeRound.roundIndex,
+                        {
+                            lat: activeRound.actual.lat,
+                            lng: activeRound.actual.lng,
+                            panoId: activeRound.panoId,
+                        },
+                        false
+                    )
                     : null;
 
                 if (triviaMatch && activeRound && triviaMatch.item.clues?.length) {
@@ -78,14 +128,18 @@ import { loadTriviaIndex } from "./trivia/triviaIndexLoader";
         log.debug("Round/game result payload detected:", event.method, token, "state:", raw?.state);
 
         try {
-            const triviaIndex = await loadTriviaIndex();
             const round = getCurrentRoundResult(token, raw);
             const triviaMatch = round
-                ? matchTriviaForRound(triviaIndex, {
-                    lat: round.actual.lat,
-                    lng: round.actual.lng,
-                    panoId: round.panoId,
-                })
+                ? await resolveRoundTrivia(
+                    token,
+                    round.roundIndex,
+                    {
+                        lat: round.actual.lat,
+                        lng: round.actual.lng,
+                        panoId: round.panoId,
+                    },
+                    true
+                )
                 : null;
 
             if (triviaMatch && round) {

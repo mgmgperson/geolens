@@ -9,7 +9,12 @@ import {
   splitTossupIntoClues,
   summarizeExtract,
 } from "../src/core.mjs";
-import { buildQbreaderFrequencyUrl, normalizeQbreaderRows, selectBestTossupClues } from "../src/qbreader.mjs";
+import {
+  buildQbreaderFrequencyUrl,
+  normalizeQbreaderRows,
+  normalizeQbreaderTossup,
+  selectBestTossupClues,
+} from "../src/qbreader.mjs";
 
 test("cleans QBReader HTML tags and bracketed/parenthetical directives", () => {
   assert.equal(
@@ -123,14 +128,14 @@ test("tracks unresolved statuses cleanly for Wikidata/Wikipedia/person/coord/Str
   assert.equal(report.unresolved.no_wikipedia_link[0].id, "unlinked_entity");
 });
 
-test("splits pyramidal tossup into clean clues without breaking on abbreviations", () => {
+test("splits pyramidal tossup into clean clues without breaking on abbreviations or ellipses", () => {
   const tossup =
-    "During this battle, Gen. George Meade defended Cemetery Ridge against U.S. Confederate forces. (*) Earlier, St. Augustine was not involved here. For 10 points, name this 1863 Pennsylvania battle.";
+    'During this battle, Gen. George Meade said he had "grown... almost blind" defending U.S. forces. (*) Earlier, St. Augustine was not involved here. For 10 points, name this 1863 Pennsylvania battle.';
   const clues = splitTossupIntoClues(tossup);
   assert.equal(clues.length, 3);
   assert.equal(
     clues[0],
-    "During this battle, Gen. George Meade defended Cemetery Ridge against U.S. Confederate forces."
+    'During this battle, Gen. George Meade said he had "grown... almost blind" defending U.S. forces.'
   );
   assert.equal(clues[1], "Earlier, St. Augustine was not involved here.");
   assert.equal(clues[2], "For 10 points, name this 1863 Pennsylvania battle.");
@@ -188,4 +193,61 @@ test("flags title mismatch, indirect coords, and clue mismatch on playable candi
   const report = exportUnresolvedReport([suspicious]);
   assert.equal(report.flagged_playable_count, 1);
   assert.equal(report.flagged_playable[0].id, "philadelphia");
+});
+
+test("rejects unrelated QBReader tossups matched via parenthetical notes or partial words", () => {
+  const queryResponse = {
+    tossups: {
+      questionArray: [
+        {
+          question_sanitized: "This leader's rival described his life as never mediocre. He led Vichy France.",
+          answer_sanitized:
+            "Philippe Petain [accept Marshal Petain] (The rival in the first line is Charles de Gaulle)",
+          set: { name: "2026 COOT", year: 2026 },
+        },
+        {
+          question_sanitized: "This leader founded the Fifth Republic. He led the Free French in WWII.",
+          answer_sanitized: "Charles de Gaulle",
+          set: { name: "2026 ARCADIA", year: 2026 },
+        },
+      ],
+    },
+  };
+
+  assert.equal(selectBestTossupClues(queryResponse, { answerline: "Gaul" }), null);
+
+  const georgeResponse = {
+    tossups: {
+      questionArray: [
+        {
+          question_sanitized: "This leader gave the Newburgh Address. For 10 points, name this first US president.",
+          answer_sanitized: "George Washington",
+          subcategory: "American History",
+          difficulty: 3,
+          set: { name: "2026 HS", year: 2026 },
+        },
+      ],
+    },
+  };
+  assert.equal(selectBestTossupClues(georgeResponse, { answerline: "George" }), null);
+  const exactWashington = selectBestTossupClues(georgeResponse, { answerline: "George Washington" });
+  assert.equal(exactWashington.clue_subcategory, "American History");
+  assert.equal(exactWashington.clue_difficulty, 3);
+});
+
+test("normalizes raw QBReader tossup into tossup-first pipeline row", () => {
+  const row = normalizeQbreaderTossup({
+    _id: "6a6975a9",
+    question_sanitized: "First clue sentence with plenty of detail. (*) Second clue sentence for 10 points.",
+    answer_sanitized: "Battle of Gettysburg [accept Gettysburg] (note)",
+    category: "History",
+    subcategory: "American History",
+    difficulty: 5,
+    set: { name: "2025 ACF", year: 2025 },
+  });
+  assert.equal(row.id, "qb_6a6975a9");
+  assert.equal(row.qb_id, "6a6975a9");
+  assert.equal(row.answerline, "Battle of Gettysburg");
+  assert.equal(row.difficulty, 5);
+  assert.equal(row.clues.length, 2);
 });

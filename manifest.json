@@ -3,7 +3,14 @@
   "name": "GeoLens",
   "version": "0.2.0",
   "description": "Interactive GeoGuessr stats overlay with country-level tracking and world map visualization.",
-  "host_permissions": ["https://www.geoguessr.com/*"],
+  "host_permissions": [
+    "https://www.geoguessr.com/*",
+    "https://www.qbreader.org/*"
+  ],
+  "background": {
+    "service_worker": "build/background.js",
+    "type": "module"
+  },
   "content_scripts": [
     {
       "matches": ["https://www.geoguessr.com/*"],

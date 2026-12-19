@@ -21,8 +21,8 @@ Tracking the original 10 handoff questions from [VISION.md](VISION.md) plus new 
    - **Status:** Answered (Free / $0 SKU).
    - **Current answer:** `Static Street View Metadata` (`/maps/api/streetview/metadata`) is a no-charge ($0) SKU on Google Maps Platform (only Static Street View image loads are billed). Pipeline uses Metadata only and caches all responses under `tools/academic-map/cache/streetview/`; add polite rate-limiting when scaling up.
 7. **Are user photospheres allowed/desirable, or should MVP use official/road coverage only?**
-   - **Status:** Answered for MVP.
-   - **Current answer:** MVP uses official Google Street View coverage only (`--official-only` in `build.mjs`), with photospheres planned as a separate later map.
+   - **Status:** Answered (Hybrid `--prefer-official` supported).
+   - **Current answer:** `--official-only` remains available for strict road-coverage maps, and `--prefer-official` now prefers official Street View first and falls back to the nearest photosphere from cached `probes[]` when no official coverage exists within 2.5 km (China, Iran, Egypt, Venezuela, etc.), tagging `isPhotosphere: true`.
 8. **What is the best source for quizbowl answerline frequency?**
    - **Status:** Answered.
    - **Current answer:** Official QBReader JSON endpoint `GET https://www.qbreader.org/api/frequency-list` (20 req/s rate limit; supports `category`, `subcategory`, `alternateSubcategory`, `difficulties`, `questionType`, `limit`, `minYear`, `maxYear`), returning sorted `[{ answer, frequency }]`. Ingestion script is the next milestone ([ROADMAP.md](ROADMAP.md) P4).
@@ -41,3 +41,9 @@ Tracking the original 10 handoff questions from [VISION.md](VISION.md) plus new 
 13. **(New) Has `tools/academic-map/generated/geoguessr-locations.json` been imported into a live GeoGuessr map yet?**
     - **Status:** Answered (Yes, imported and playable; map URL not yet recorded).
     - **Context:** User imported the 5-location JSON into Map Maker and played a classic round (e.g. `fSEm1vHimNJc47r2`).
+14. **(New — Phase C) How should we handle storage/bundle size when scaling to thousands of QBReader tossups?**
+    - **Status:** Answered (Decided — see [DECISIONS.md](DECISIONS.md)).
+    - **Current answer:** Normalized 2-table index (`places` + compact `tossupsByPano` `qbId` pointers, optionally `.json.gz` via native `DecompressionStream`) + live single-tossup fetch via `GET https://www.qbreader.org/api/tossup?_id=<qbId>` with in-memory session cache (only `seenTossupIds` persisted in IndexedDB). No SQLite WASM in the extension.
+15. **(New — Phase C) How should we resolve many tossups (e.g. 50) all pointing to the same site (like Gettysburg)?**
+    - **Status:** Answered (Decided — see [DECISIONS.md](DECISIONS.md)).
+    - **Current answer:** Pool all tossups for a specific site under its `panoId` (1 or capped 2–3 drops in GeoGuessr so map RNG stays balanced) and let GeoLens pick an unseen tossup matching the user's selected difficulty tier at runtime; broad wars/polities naturally spread across distinct `clueAnchor.mjs` sites.

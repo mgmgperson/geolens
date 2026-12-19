@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit",
     "academic:build": "node tools/academic-map/src/build.mjs",
     "academic:qbreader": "node tools/academic-map/src/qbreader.mjs",
+    "academic:qbreader-tossups": "node tools/academic-map/src/qbreader.mjs --mode tossups",
     "academic:test": "node --test tools/academic-map/test/*.test.mjs",
     "build": "vite build",
     "dev": "vite build --watch"

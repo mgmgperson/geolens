@@ -2,6 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { subscribeRoundTrivia, type RoundTriviaState } from "../../trivia/triviaBus";
 import { ui } from "../styles";
 
+function formatDifficulty(difficulty: number): string {
+  const tier =
+    difficulty <= 1 ? "MS" :
+    difficulty <= 4 ? "HS" :
+    difficulty <= 7 ? "College" :
+    "Open";
+  return `Diff ${difficulty} · ${tier}`;
+}
+
 export function RoundTriviaPanel() {
   const [state, setState] = useState<RoundTriviaState | null>(null);
   const [collapsed, setCollapsed] = useState(true);
@@ -108,7 +117,9 @@ export function RoundTriviaPanel() {
     );
   }
 
-  const hasTags = Boolean(state.item.category || state.item.subcategory);
+  const hasTags = Boolean(
+    state.item.category || state.item.subcategory || state.item.difficulty != null || state.item.isPhotosphere
+  );
 
   return (
     <aside
@@ -144,11 +155,18 @@ export function RoundTriviaPanel() {
       {!collapsed && (
         <div style={ui.triviaBody}>
           <div style={ui.triviaAnswer}>{state.item.answerline}</div>
+          {state.item.locationNote && (
+            <div style={ui.triviaEyebrow}>{state.item.locationNote}</div>
+          )}
           <p style={ui.triviaBlurb}>{state.item.blurb}</p>
           {hasTags && (
             <div style={ui.triviaMetaRow}>
               {state.item.category && <span style={ui.triviaPill}>{state.item.category}</span>}
               {state.item.subcategory && <span style={ui.triviaPill}>{state.item.subcategory}</span>}
+              {state.item.difficulty != null && (
+                <span style={ui.triviaPill}>{formatDifficulty(state.item.difficulty)}</span>
+              )}
+              {state.item.isPhotosphere && <span style={ui.triviaPill}>Photosphere</span>}
             </div>
           )}
           {clues.length > 0 && (
@@ -172,11 +190,21 @@ export function RoundTriviaPanel() {
               )}
             </div>
           )}
-          {state.item.sourceUrl && (
-            <a href={state.item.sourceUrl} target="_blank" rel="noreferrer" style={ui.triviaSource}>
-              Source
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+            {state.item.sourceUrl && (
+              <a href={state.item.sourceUrl} target="_blank" rel="noreferrer" style={ui.triviaSource}>
+                Wikipedia
+              </a>
+            )}
+            <a
+              href={`https://www.qbreader.org/db?queryString=${encodeURIComponent(state.item.answerline)}&searchType=answer`}
+              target="_blank"
+              rel="noreferrer"
+              style={ui.triviaSource}
+            >
+              QBReader
             </a>
-          )}
+          </div>
         </div>
       )}
     </aside>

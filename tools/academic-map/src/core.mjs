@@ -32,7 +32,7 @@ const SINGLE_INITIAL_RE = /\b[A-Z]\.$/;
  * Splits a QBReader tossup question into progressive pyramidal sentence clues.
  * Strips HTML tags and (*) power marks while avoiding splits on common abbreviations.
  */
-export function splitTossupIntoClues(questionText, maxClues = 6) {
+export function splitTossupIntoClues(questionText, maxClues = 15) {
   const cleaned = String(questionText ?? "")
     .replace(/<[^>]+>/g, " ")
     .replace(/\(\*\)/g, " ")
@@ -51,6 +51,7 @@ export function splitTossupIntoClues(questionText, maxClues = 6) {
     if (!endsSentence) continue;
 
     const bare = token.replace(/["”’')\]]+$/, "");
+    if (bare.endsWith("...") || bare.endsWith("…")) continue;
     if (COMMON_ABBREV_RE.test(bare) || SINGLE_INITIAL_RE.test(bare)) continue;
 
     const sentence = current.join(" ").trim();
@@ -94,6 +95,7 @@ export function splitIntoSentences(text) {
     if (!endsSentence) continue;
 
     const bare = token.replace(/["”’')\]]+$/, "");
+    if (bare.endsWith("...") || bare.endsWith("…")) continue;
     if (COMMON_ABBREV_RE.test(bare) || SINGLE_INITIAL_RE.test(bare)) continue;
 
     sentences.push(current.join(" ").trim());
@@ -229,23 +231,30 @@ export function normalizeTopic(row, index = 0) {
 
   return {
     id: row.id || slugify(answerline),
+    ...(row.qb_id ? { qb_id: String(row.qb_id) } : {}),
     answerline,
     ...(rawAnswerline && rawAnswerline !== answerline ? { raw_answerline: rawAnswerline } : {}),
     title: normalizeAnswerline(row.title || answerline),
     category: normalizeAnswerline(row.category),
     subcategory: normalizeAnswerline(row.subcategory),
+    ...(num(row.difficulty) != null ? { difficulty: num(row.difficulty) } : {}),
+    ...(Array.isArray(row.clues) && row.clues.length ? { clues: row.clues } : {}),
+    ...(row.clues_source ? { clues_source: String(row.clues_source) } : {}),
     frequency,
     frequency_source: frequencySource,
     wikidata_qid: normalizeAnswerline(row.wikidata_qid || row.wikidataQid || row.qid),
     wikipedia_title: normalizeAnswerline(row.wikipedia_title || row.wikipediaTitle),
     source_url: normalizeAnswerline(row.source_url || row.sourceUrl),
     blurb: normalizeAnswerline(row.blurb || row.trivia_blurb || row.description),
+    location_note: normalizeAnswerline(row.location_note || row.locationNote),
+    approximation_level: normalizeAnswerline(row.approximation_level || row.approximationLevel) || undefined,
+    exclude: Boolean(row.exclude),
     true_lat: num(row.true_lat ?? row.trueLat),
     true_lng: num(row.true_lng ?? row.trueLng),
     drop_lat: num(row.drop_lat ?? row.dropLat ?? row.lat),
     drop_lng: num(row.drop_lng ?? row.dropLng ?? row.lng),
     panoId: normalizeAnswerline(row.panoId || row.pano_id),
-    heading: num(row.heading) ?? 0,
+    heading: num(row.heading),
     pitch: num(row.pitch) ?? 0,
     zoom: num(row.zoom) ?? 0,
   };
@@ -264,6 +273,28 @@ export function distanceMeters(a, b) {
     Math.sin(dLat / 2) ** 2 +
     Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
   return 2 * EARTH_RADIUS_M * Math.asin(Math.sqrt(h));
+}
+
+/**
+ * Computes initial geodesic compass bearing in degrees [0, 360) from point `from` to point `to`.
+ */
+export function bearingDegrees(from, to) {
+  const lat1 = toRad(from.lat);
+  const lat2 = toRad(to.lat);
+  const dLng = toRad(to.lng - from.lng);
+  const y = Math.sin(dLng) * Math.cos(lat2);
+  const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng);
+  const deg = (Math.atan2(y, x) * 180) / Math.PI;
+  return Number(((deg + 360) % 360).toFixed(1));
+}
+
+export function applyTopicOverride(topic, override) {
+  if (!override || typeof override !== "object") return topic;
+  const merged = { ...topic };
+  for (const [key, value] of Object.entries(override)) {
+    if (value !== undefined) merged[key] = value;
+  }
+  return merged;
 }
 
 export function approximationLevel(distanceM) {
@@ -323,6 +354,7 @@ export function collectCandidateWarnings(candidate) {
 }
 
 export function resolveCandidateStatus(candidate) {
+  if (candidate.excluded) return "excluded";
   if (candidate.playable) return "playable";
   if (candidate.entity_kind === "person" && candidate.true_lat == null) return "skipped_person";
   if (candidate.entity_kind === "broad_polity" && candidate.true_lat == null) return "skipped_broad_polity";
@@ -333,6 +365,7 @@ export function resolveCandidateStatus(candidate) {
 }
 
 export function buildCandidate(topic, enrichment = {}) {
+  const excluded = Boolean(topic.exclude || enrichment.excluded);
   const trueLat = enrichment.true_lat ?? topic.true_lat;
   const trueLng = enrichment.true_lng ?? topic.true_lng;
   const hasExplicitDrop = topic.drop_lat != null && topic.drop_lng != null;
@@ -342,17 +375,33 @@ export function buildCandidate(topic, enrichment = {}) {
   const distanceM = trueLat != null && trueLng != null && dropLat != null && dropLng != null
     ? distanceMeters({ lat: trueLat, lng: trueLng }, { lat: dropLat, lng: dropLng })
     : undefined;
+  const computedHeading =
+    distanceM != null && distanceM >= 10 && dropLat != null && dropLng != null && trueLat != null && trueLng != null
+      ? bearingDegrees({ lat: dropLat, lng: dropLng }, { lat: trueLat, lng: trueLng })
+      : 0;
   const panoId = enrichment.panoId || topic.panoId || undefined;
-  const playable = !!panoId && dropLat != null && dropLng != null;
+  const playable = !excluded && !!panoId && dropLat != null && dropLng != null;
   const wikipediaTitle = enrichment.wikipedia_title || topic.wikipedia_title || undefined;
+  const locationNote = topic.location_note || enrichment.location_note || undefined;
+
+  const mergedClues =
+    Array.isArray(enrichment.clues) && enrichment.clues.length
+      ? enrichment.clues
+      : Array.isArray(topic.clues) && topic.clues.length
+        ? topic.clues
+        : undefined;
+  const qbId = enrichment.qb_id || topic.qb_id || undefined;
+  const difficulty = enrichment.clue_difficulty ?? topic.difficulty;
 
   const candidate = {
     id: topic.id,
+    ...(qbId ? { qb_id: qbId } : {}),
     answerline: topic.answerline,
     ...(topic.raw_answerline ? { raw_answerline: topic.raw_answerline } : {}),
     title: enrichment.title || topic.title || topic.answerline,
     category: topic.category || undefined,
-    subcategory: topic.subcategory || undefined,
+    subcategory: topic.subcategory || enrichment.clue_subcategory || undefined,
+    ...(difficulty != null ? { difficulty } : {}),
     frequency: topic.frequency,
     frequency_source: topic.frequency_source,
     entity_kind: enrichment.entity_kind,
@@ -362,8 +411,10 @@ export function buildCandidate(topic, enrichment = {}) {
     source_url: enrichment.source_url || topic.source_url || undefined,
     blurb: enrichment.blurb || topic.blurb || enrichment.wikidata_description || "",
     blurb_source: enrichment.blurb_source || (topic.blurb ? "input" : undefined),
-    ...(Array.isArray(enrichment.clues) && enrichment.clues.length ? { clues: enrichment.clues } : {}),
-    ...(enrichment.clues_source ? { clues_source: enrichment.clues_source } : {}),
+    ...(locationNote ? { location_note: locationNote } : {}),
+    ...(excluded ? { excluded: true } : {}),
+    ...(mergedClues ? { clues: mergedClues } : {}),
+    ...(enrichment.clues_source || topic.clues_source ? { clues_source: enrichment.clues_source || topic.clues_source } : {}),
     ...(enrichment.clue_answer_matched != null ? { clue_answer_matched: enrichment.clue_answer_matched } : {}),
     true_lat: trueLat,
     true_lng: trueLng,
@@ -378,13 +429,14 @@ export function buildCandidate(topic, enrichment = {}) {
     pano_copyright: enrichment.pano_copyright,
     pano_official: enrichment.pano_official,
     streetview_official_only: enrichment.streetview_official_only ?? false,
+    ...(enrichment.streetview_coverage_mode ? { streetview_coverage_mode: enrichment.streetview_coverage_mode } : {}),
     streetview_query_radius_m: enrichment.streetview_query_radius_m,
     streetview_search_radius_m: enrichment.streetview_search_radius_m,
-    heading: enrichment.heading ?? topic.heading ?? 0,
+    heading: enrichment.heading ?? topic.heading ?? computedHeading,
     pitch: enrichment.pitch ?? topic.pitch ?? 0,
     zoom: enrichment.zoom ?? topic.zoom ?? 0,
     distance_m: distanceM == null ? undefined : Math.round(distanceM),
-    approximation_level: approximationLevel(distanceM),
+    approximation_level: topic.approximation_level || approximationLevel(distanceM),
     manual_review_required: !playable || !wikipediaTitle || (!topic.blurb && !enrichment.blurb),
   };
 
@@ -446,17 +498,26 @@ export function exportUnresolvedReport(candidates) {
 }
 
 export function exportGeoGuessrLocations(candidates) {
-  return candidates
-    .filter((c) => c.playable)
-    .map((c) => ({
+  const seenPanoIds = new Set();
+  const locations = [];
+
+  for (const c of candidates) {
+    if (!c.playable) continue;
+    if (c.panoId) {
+      if (seenPanoIds.has(c.panoId)) continue;
+      seenPanoIds.add(c.panoId);
+    }
+    locations.push({
       lat: c.drop_lat,
       lng: c.drop_lng,
       ...(c.panoId ? { panoId: c.panoId } : {}),
       heading: c.heading ?? 0,
       pitch: c.pitch ?? 0,
       zoom: c.zoom ?? 0,
-      ...(c.title ? { description: c.title } : {}),
-    }));
+    });
+  }
+
+  return locations;
 }
 
 export function exportTriviaIndex(candidates) {
@@ -465,6 +526,7 @@ export function exportTriviaIndex(candidates) {
 
   for (const c of candidates) {
     if (!c.playable || !c.blurb) continue;
+    if (c.panoId && byPanoId[c.panoId]) continue;
     items[c.id] = {
       id: c.id,
       title: c.title,
@@ -473,6 +535,9 @@ export function exportTriviaIndex(candidates) {
       ...(c.source_url ? { sourceUrl: c.source_url } : {}),
       ...(c.category ? { category: c.category } : {}),
       ...(c.subcategory ? { subcategory: c.subcategory } : {}),
+      ...(c.difficulty != null ? { difficulty: c.difficulty } : {}),
+      ...(c.pano_official === false ? { isPhotosphere: true } : {}),
+      ...(c.location_note ? { locationNote: c.location_note } : {}),
       approximationLevel: c.approximation_level,
       dropLat: c.drop_lat,
       dropLng: c.drop_lng,
@@ -483,4 +548,65 @@ export function exportTriviaIndex(candidates) {
   }
 
   return { version: 1, byPanoId, items };
+}
+
+/**
+ * Exports a normalized 3-table v2 index:
+ * - `places`: geographic drop info stored once per unique panoId
+ * - `topics`: title/blurb/sourceUrl stored once per unique answerline/topic (prevents cross-topic bleed when two topics share a panoId)
+ * - `tossupsByPlace`: compact `[qbId, topicId, difficulty, subcategory, answerline, locationNote?]` tuples
+ */
+export function exportTriviaIndexV2(candidates) {
+  const byPanoId = {};
+  const places = {};
+  const topics = {};
+  const tossupsByPlace = {};
+  const seenQbByPlace = new Map();
+
+  for (const c of candidates) {
+    if (!c.playable || !c.blurb) continue;
+    const basePlaceId = slugify(c.title || c.answerline) || c.id;
+    const resolvedPlaceId =
+      c.panoId && byPanoId[c.panoId]
+        ? byPanoId[c.panoId]
+        : places[basePlaceId]
+          ? `${basePlaceId}_${c.panoId ? c.panoId.slice(0, 6) : c.id}`
+          : basePlaceId;
+
+    if (!places[resolvedPlaceId]) {
+      places[resolvedPlaceId] = {
+        id: resolvedPlaceId,
+        ...(c.pano_official === false ? { isPhotosphere: true } : {}),
+        approximationLevel: c.approximation_level,
+        dropLat: c.drop_lat,
+        dropLng: c.drop_lng,
+        ...(c.panoId ? { panoId: c.panoId } : {}),
+      };
+      if (c.panoId) byPanoId[c.panoId] = resolvedPlaceId;
+      tossupsByPlace[resolvedPlaceId] = [];
+      seenQbByPlace.set(resolvedPlaceId, new Set());
+    }
+
+    const topicId = c.wikidata_qid || slugify(c.answerline) || c.id;
+    if (!topics[topicId]) {
+      topics[topicId] = {
+        title: c.title,
+        blurb: c.blurb,
+        ...(c.source_url ? { sourceUrl: c.source_url } : {}),
+        ...(c.category ? { category: c.category } : {}),
+      };
+    }
+
+    if (c.qb_id) {
+      const seen = seenQbByPlace.get(resolvedPlaceId);
+      if (!seen.has(c.qb_id)) {
+        seen.add(c.qb_id);
+        const tuple = [c.qb_id, topicId, c.difficulty ?? null, c.subcategory ?? null, c.answerline];
+        if (c.location_note) tuple.push(c.location_note);
+        tossupsByPlace[resolvedPlaceId].push(tuple);
+      }
+    }
+  }
+
+  return { version: 2, byPanoId, places, topics, tossupsByPlace };
 }

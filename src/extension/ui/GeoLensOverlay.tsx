@@ -6,6 +6,7 @@ import { GamesTab } from "./games/GamesTab";
 import { Tabs } from "./tabs/Tabs";
 import { WorldMapTab, type WorldMapRecalcControls } from "./worldmap/WorldMapTab";
 import { RoundTriviaPanel } from "./trivia/RoundTriviaPanel";
+import { TossupBankTab } from "./trivia/TossupBankTab";
 import { log } from "../../core/logger";
 import { ui } from "./styles";
 
@@ -44,6 +45,7 @@ export function GeoLensOverlay() {
           <Tabs.List>
             <Tabs.Trigger value="worldmap">World Map</Tabs.Trigger>
             <Tabs.Trigger value="games">Games</Tabs.Trigger>
+            <Tabs.Trigger value="quizbowl">Quizbowl</Tabs.Trigger>
           </Tabs.List>
 
           <Tabs.Content>
@@ -80,6 +82,10 @@ export function GeoLensOverlay() {
               ) : (
                 <GamesTab geojson={geojson} />
               )}
+            </Tabs.Page>
+
+            <Tabs.Page value="quizbowl">
+              <TossupBankTab />
             </Tabs.Page>
           </Tabs.Content>
         </GeoLensModal>

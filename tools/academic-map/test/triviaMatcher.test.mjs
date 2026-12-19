@@ -102,3 +102,54 @@ test("decodes hex-encoded GeoGuessr panoIds and detects round result state", asy
   assert.equal(round.roundIndex, 0);
   assert.equal(round.panoId, plainPano);
 });
+
+test("matches v2 normalized index with difficulty tier filtering, unseen selection, and per-topic blurb", async () => {
+  const { matchTriviaForRound } = await importTriviaMatcher();
+  const v2Index = {
+    version: 2,
+    byPanoId: { gettysburg_pano: "battle_of_gettysburg" },
+    places: {
+      battle_of_gettysburg: {
+        id: "battle_of_gettysburg",
+        approximationLevel: "exact",
+        dropLat: 39.81,
+        dropLng: -77.23,
+        panoId: "gettysburg_pano",
+      },
+    },
+    topics: {
+      Q33132: { title: "Battle of Gettysburg", blurb: "1863 Civil War battle.", category: "History" },
+      Q999: { title: "Pickett's Charge", blurb: "Confederate infantry assault.", category: "History" },
+    },
+    tossupsByPlace: {
+      battle_of_gettysburg: [
+        ["qb_hs_1", "Q33132", 3, "American History", "Battle of Gettysburg"],
+        ["qb_hs_2", "Q33132", 4, "American History", "Battle of Gettysburg"],
+        ["qb_open_1", "Q999", 9, "American History", "Pickett's Charge", "Clue site: Cemetery Ridge"],
+      ],
+    },
+  };
+
+  const hsFirst = matchTriviaForRound(
+    v2Index,
+    { lat: 0, lng: 0, panoId: "gettysburg_pano" },
+    { difficultyTier: "hs", random: () => 0 }
+  );
+  assert.equal(hsFirst.item.qbId, "qb_hs_1");
+  assert.equal(hsFirst.item.title, "Battle of Gettysburg");
+  assert.equal(hsFirst.item.blurb, "1863 Civil War battle.");
+  assert.equal(hsFirst.item.poolSize, 3);
+
+  const hsSecond = matchTriviaForRound(
+    v2Index,
+    { lat: 0, lng: 0, panoId: "gettysburg_pano" },
+    { difficultyTier: "hs", seenQbIds: new Set(["qb_hs_1"]), random: () => 0 }
+  );
+  assert.equal(hsSecond.item.qbId, "qb_hs_2");
+
+  const openMatch = matchTriviaForRound(v2Index, { lat: 0, lng: 0, panoId: "gettysburg_pano" }, { difficultyTier: "open" });
+  assert.equal(openMatch.item.qbId, "qb_open_1");
+  assert.equal(openMatch.item.title, "Pickett's Charge");
+  assert.equal(openMatch.item.blurb, "Confederate infantry assault.");
+  assert.equal(openMatch.item.locationNote, "Clue site: Cemetery Ridge");
+});
